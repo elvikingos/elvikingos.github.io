@@ -4,7 +4,7 @@ https://elvikingos.github.io/
 
 A personal website dedicated to software, tools, emulation and multimedia.
 
-![](comparativas.jpg)
+<img width="2048" height="443" alt="comparativas" src="https://github.com/user-attachments/assets/ad55aa5d-5621-4a28-bae4-4de8c9a2cf55" />
 
 ## Visual Inspiration
 
